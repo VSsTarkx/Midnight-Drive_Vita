@@ -1,0 +1,25 @@
+name: Build PS Vita VPK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: vitasdk/vitasdk:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure and Build
+        run: |
+          mkdir build && cd build
+          cmake ..
+          make -j$(nproc)
+
+      - name: Upload VPK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MidnightDrive-Vita-VPK
+          path: build/MidnightDrive.vpk
