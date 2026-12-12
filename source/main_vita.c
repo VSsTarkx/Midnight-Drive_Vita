@@ -74,7 +74,8 @@ void p_mode3d(float fovy, float znear, float zfar, float eye) {
     (void)eye;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    float aspect = (float)VITA_W / (float)VITA_H;
+    glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
+    float aspect = (float)VITA_H / (float)VITA_W;
     float top = znear * tanf(fovy * 0.5f);
     float right = top * aspect;
     glFrustum(-right, right, -top, top, znear, zfar);
@@ -115,6 +116,7 @@ void p_mode2d(void) {
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
+    glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
     if (cur_screen == SCR_BOTTOM) {
         glOrtho(0, 320, 240, 0, -1, 1);
     } else {
