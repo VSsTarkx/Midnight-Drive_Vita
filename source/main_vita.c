@@ -50,18 +50,22 @@ void p_target(int screen, uint32_t clear) {
     }
 
     if (clear) {
-        float r = (clear & 0xFF) / 255.0f;
-        float g = ((clear >> 8) & 0xFF) / 255.0f;
-        float b = ((clear >> 16) & 0xFF) / 255.0f;
-        float a = ((clear >> 24) & 0xFF) / 255.0f;
-        glClearColor(r, g, b, a);
-        if (screen == SCR_BOTTOM) {
-            glEnable(GL_SCISSOR_TEST);
-            glScissor(660, 12, 288, 216);
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-            glDisable(GL_SCISSOR_TEST);
+        if (screen == SCR_BOTTOM && G.st == ST_RACE) {
+            glClear(GL_DEPTH_BUFFER_BIT);
         } else {
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            float r = (clear & 0xFF) / 255.0f;
+            float g = ((clear >> 8) & 0xFF) / 255.0f;
+            float b = ((clear >> 16) & 0xFF) / 255.0f;
+            float a = ((clear >> 24) & 0xFF) / 255.0f;
+            glClearColor(r, g, b, a);
+            if (screen == SCR_BOTTOM) {
+                glEnable(GL_SCISSOR_TEST);
+                glScissor(660, 12, 288, 216);
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                glDisable(GL_SCISSOR_TEST);
+            } else {
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            }
         }
     }
 }
@@ -70,10 +74,9 @@ void p_mode3d(float fovy, float znear, float zfar, float eye) {
     (void)eye;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    float aspect = (float)VITA_H / (float)VITA_W;
+    float aspect = (float)VITA_W / (float)VITA_H;
     float top = znear * tanf(fovy * 0.5f);
     float right = top * aspect;
-    glRotatef(-90.0f, 0.0f, 0.0f, 1.0f);
     glFrustum(-right, right, -top, top, znear, zfar);
 
     glMatrixMode(GL_MODELVIEW);
@@ -112,7 +115,6 @@ void p_mode2d(void) {
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glRotatef(-90.0f, 0.0f, 0.0f, 1.0f);
     if (cur_screen == SCR_BOTTOM) {
         glOrtho(0, 320, 240, 0, -1, 1);
     } else {
@@ -210,8 +212,8 @@ void p_tex_set(const uint8_t *rgba, int w, int h) {
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 }
 
@@ -235,10 +237,10 @@ void p_img_draw(int img, float x, float y, float w, float h, uint32_t tint) {
     glBindTexture(GL_TEXTURE_2D, img_tex[img]);
     glColor4ub(tint & 0xFF, (tint >> 8) & 0xFF, (tint >> 16) & 0xFF, (tint >> 24) & 0xFF);
     glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 1.0f); glVertex2f(x, y);
-    glTexCoord2f(1.0f, 1.0f); glVertex2f(x + w, y);
-    glTexCoord2f(1.0f, 0.0f); glVertex2f(x + w, y + h);
-    glTexCoord2f(0.0f, 0.0f); glVertex2f(x, y + h);
+    glTexCoord2f(0.0f, 0.0f); glVertex2f(x, y);
+    glTexCoord2f(1.0f, 0.0f); glVertex2f(x + w, y);
+    glTexCoord2f(1.0f, 1.0f); glVertex2f(x + w, y + h);
+    glTexCoord2f(0.0f, 1.0f); glVertex2f(x, y + h);
     glEnd();
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
 }
@@ -309,7 +311,7 @@ void p_audio_beep(float freq, float seconds, float volume) { beep_freq = freq; b
 
 bool p_stream_ok(void) { return true; }
 int p_stream_space(void) {
-    int used = (ring_w - ring_r) & 32767;
+int used = (ring_w - ring_r) & 32767;
 return 32767 - used;
 }
 void p_stream_write(const int16_t *lr, int frames) {
@@ -363,16 +365,11 @@ if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
 if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
 if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
-if (pad.rx < 40)                     held |= K_CLEFT;
-if (pad.rx > 215)                    held |= K_CRIGHT;
 Input in;
 memset(&in, 0, sizeof(in));
 in.held = held;
 in.down = held & ~prev_held;
 prev_held = held;
-if (in.down & K_SELECT) {
-pip_bottom = !pip_bottom;
-}
 float sx = (pad.lx - 128) / 128.0f;
 float sy = -(pad.ly - 128) / 128.0f;
 in.stick_x = fabsf(sx) > 0.20f ? sx : 0.0f;
@@ -383,8 +380,13 @@ if (touch.reportNum > 0) {
 SceTouchReport *rep = &touch.report[0];
 in.touch_held = true;
 in.touch_down = !prev_touch;
+if (G.st == ST_RACE) {
+in.tx = ((rep->x - 1320) * 320) / 576;
+in.ty = ((rep->y - 624) * 240) / 432;
+} else {
 in.tx = (rep->x * 320) / 1920;
 in.ty = (rep->y * 240) / 1080;
+}
 }
 prev_touch = in.touch_held;
 SceRtcTick now;
