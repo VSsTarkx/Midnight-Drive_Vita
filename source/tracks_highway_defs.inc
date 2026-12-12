@@ -1,6 +1,0 @@
-    { "Autobahn", "Réseau sans fin de jour : choisis tes sorties", "Libre", p_autobahn, N(p_autobahn), 2.5f, 30,
-      RGB(86,86,92), RGB(80,140,60), RGB(88,150,66), RGB(170,175,185), RGB(150,155,165), RGB(92,140,66), RGB(104,150,72),
-      RGB(70,130,215), RGB(190,220,245), 200, 560, 0.60f, 2.0f, 6.0f, TH_AUTOBAHN, TK_HIGHWAY },
-    { "Tunnel de Nuit", "Réseau sans fin de nuit : choisis tes sorties", "Libre", p_tunnel, N(p_tunnel), 1.5f, 8,
-      RGB(58,58,66), RGB(54,56,74), RGB(60,62,82), RGB(120,122,130), RGB(100,102,112), RGB(36,36,52), RGB(26,26,40),
-      RGB(6,6,24), RGB(60,36,88), 160, 520, 0.60f, 2.0f, 10.0f, TH_TUNNEL, TK_HIGHWAY },
