@@ -19,11 +19,8 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wall -ffast-math")
 
 include_directories(source/core)
 
-file(GLOB CORE_SOURCES "source/core/*.c")
-
 add_executable(${PROJECT_NAME}
   source/main_vita.c
-  ${CORE_SOURCES}
 )
 
 target_link_libraries(${PROJECT_NAME}
