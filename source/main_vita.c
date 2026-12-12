@@ -365,6 +365,11 @@ if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
 if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
 if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
+static int trava_radio = 0;
+if (pad.rx < 60 && !trava_radio) { held |= K_CLEFT; trava_radio = 1; }
+else if (pad.rx > 195 && !trava_radio) { held |= K_CRIGHT; trava_radio = 1; }
+else if (pad.rx >= 90 && pad.rx <= 165) { trava_radio = 0; }
+
 Input in;
 memset(&in, 0, sizeof(in));
 in.held = held;
