@@ -15,7 +15,7 @@ set(VITA_APP_NAME "Midnight Drive")
 set(VITA_TITLEID  "MDDR00001")
 set(VITA_VERSION  "01.00")
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wall -ffast-math")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wall -Wno-format-truncation -ffast-math -DDT_UNKNOWN=0 -DDT_DIR=4 -DDT_LNK=10")
 
 include_directories(source/core)
 
