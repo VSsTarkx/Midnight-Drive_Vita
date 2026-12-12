@@ -46,6 +46,7 @@ target_link_libraries(${PROJECT_NAME}
   SceKernelDmacMgr_stub
   SceCommonDialog_stub
   SceAppUtil_stub
+  stdc++
   m
 )
 
