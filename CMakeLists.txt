@@ -41,7 +41,7 @@ target_link_libraries(${PROJECT_NAME}
   SceAudio_stub
   SceRtc_stub
   SceAppMgr_stub
-  SceSharedFb_stub
+  SceLibKernel_stub
   SceSysmodule_stub
   SceKernelDmacMgr_stub
   SceCommonDialog_stub
