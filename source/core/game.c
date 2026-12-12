@@ -85,8 +85,10 @@ static int setup_items(int *ids)
 {
     int n = 0;
     if (G.mode == RM_TIME) { ids[n++] = SI_GHOST; ids[n++] = SI_WEATHER; }
-    else if (G.mode == RM_HIGHWAY) { ids[n++] = SI_WEATHER; ids[n++] = SI_RADIO; if (music_import_pending() > 0) ids[n++] = SI_IMPORT; }
-    else { ids[n++] = SI_LAPS; ids[n++] = SI_OPP; ids[n++] = SI_DIFF; ids[n++] = SI_WEATHER; }
+else if (G.mode == RM_HIGHWAY) { ids[n++] = SI_WEATHER; }
+else { ids[n++] = SI_LAPS; ids[n++] = SI_OPP; ids[n++] = SI_DIFF; ids[n++] = SI_WEATHER; }
+ids[n++] = SI_RADIO;
+if (music_import_pending() > 0) ids[n++] = SI_IMPORT;
     ids[n++] = SI_AIDS; ids[n++] = SI_GO;
     return n;
 }
@@ -955,7 +957,7 @@ static void music_sync(void)
     const int racing = G.st == ST_RACE || G.st == ST_PAUSE || (G.st == ST_AIDS && G.aids_back == ST_PAUSE);
     if (G.load_kind) return;
     if (G.save.sound && p_stream_ok()) {
-        if (racing) want = (G.setup.mode == RM_HIGHWAY && G.save.radio > 0) ? G.save.radio : MUS_NONE;
+    if (racing) want = G.save.radio > 0 ? G.save.radio : MUS_NONE;
         else if (G.st == ST_IMPORT) want = MUS_NONE;
         else want = G.save.music ? MUS_MENU : MUS_NONE;
     }
@@ -1013,12 +1015,12 @@ static void update_race(const Input *in, float dt)
     int touch = in->touch_down ? hud_touch(in->tx, in->ty) : 0;
     if ((in->down & K_START) || touch == 9) { beep_ok(); G.cursor[ST_PAUSE] = 0; go(ST_PAUSE); p_audio_engine(0, 0, 0); p_audio_skid(0); return; }
     if (touch >= 1 && touch <= 6) { toggle_aid(touch - 1); beep_move(); }
-    if (r->set.mode == RM_HIGHWAY) {
-        int dir = ((in->down & K_UP) || touch == 11) ? 1 : touch == 10 ? -1 : 0;
-        if (dir) { G.save.radio = (uint8_t)music_radio_next(G.save.radio, dir); beep_move(); }
-        if (touch == 12 && G.save.radio > 0) { music_skip(); beep_move(); }
-        radio_fill();
-    }
+    {
+    int dir = ((in->down & (K_UP | K_CRIGHT)) || touch == 11) ? 1 : ((in->down & K_CLEFT) || touch == 10) ? -1 : 0;
+    if (dir) { G.save.radio = (uint8_t)music_radio_next(G.save.radio, dir); toast(radio_label(G.save.radio)); beep_move(); }
+    if (touch == 12 && G.save.radio > 0) { music_skip(); beep_move(); }
+    radio_fill();
+}
     if (((in->down & K_X) || touch == 7) && !r->tv) { r->cam = (r->cam + 1) % 4; G.save.camera = (uint8_t)r->cam; beep_move(); }
     if (((in->down & K_SELECT) || touch == 8) && r->started && !r->over && r->set.mode != RM_LICENCE) { race_reset_player(r); beep_move(); }
     run_race(in, dt, !r->over);
