@@ -1,4 +1,3 @@
-a.txt
 #include <psp2/ctrl.h>
 #include <psp2/touch.h>
 #include <psp2/audioout.h>
