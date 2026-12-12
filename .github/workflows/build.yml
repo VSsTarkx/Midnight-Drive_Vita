@@ -22,10 +22,12 @@ jobs:
               open(p,'wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('!IIBBBBB',w,h,8,6,0,0,0))+chk(b'IDAT',zlib.compress(raw))+chk(b'IEND',b''))
           mk('sce_sys/icon0.png',128,128)
           mk('sce_sys/livearea/contents/bg.png',840,500)
-          mk('sce_sys/livearea/contents/startup.png',280,158)"
+          mk('sce_sys/livearea/contents/startup.png',280,158)
+          open('sce_sys/livearea/contents/template.xml','w').write('<livearea style=\"a1\" format-ver=\"01.00\" content-rev=\"1\"><livearea-background><image>bg.png</image></livearea-background><gate><startup-image>startup.png</startup-image></gate></livearea>')"
           mkdir build && cd build
           cmake ..
           make -j$(nproc)
+
 
 
       - name: Upload VPK Artifact
