@@ -17,9 +17,9 @@ jobs:
           mkdir -p sce_sys/livearea/contents
           python3 -c "import zlib, struct
           def mk(p,w,h):
-              raw=b''.join(b'\x00'+b'\x15\x18\x28\xff'*w for _ in range(h))
+              raw=b''.join(b'\x00'+b'\x00'*w for _ in range(h))
               chk=lambda t,d: struct.pack('!I',len(d))+t+d+struct.pack('!I',zlib.crc32(t+d)&0xffffffff)
-              open(p,'wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('!IIBBBBB',w,h,8,6,0,0,0))+chk(b'IDAT',zlib.compress(raw))+chk(b'IEND',b''))
+              open(p,'wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('!IIBBBBB',w,h,8,3,0,0,0))+chk(b'PLTE',b'\x15\x18\x28')+chk(b'IDAT',zlib.compress(raw))+chk(b'IEND',b''))
           mk('sce_sys/icon0.png',128,128)
           mk('sce_sys/livearea/contents/bg.png',840,500)
           mk('sce_sys/livearea/contents/startup.png',280,158)"
