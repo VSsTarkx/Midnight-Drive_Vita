@@ -70,11 +70,11 @@ void p_mode3d(float fovy, float znear, float zfar, float eye) {
     (void)eye;
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    float aspect = (float)VITA_W / (float)VITA_H;
+    float aspect = (float)VITA_H / (float)VITA_W;
     float top = znear * tanf(fovy * 0.5f);
     float right = top * aspect;
+    glRotatef(-90.0f, 0.0f, 0.0f, 1.0f);
     glFrustum(-right, right, -top, top, znear, zfar);
-    glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -112,6 +112,7 @@ void p_mode2d(void) {
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
+    glRotatef(-90.0f, 0.0f, 0.0f, 1.0f);
     if (cur_screen == SCR_BOTTOM) {
         glOrtho(0, 320, 240, 0, -1, 1);
     } else {
@@ -174,7 +175,7 @@ static void render_vertices(const Vertex *v, int count, uint32_t tint) {
                   (v[i].g / 255.0f) * tg,
                   (v[i].b / 255.0f) * tb,
                   (v[i].a / 255.0f) * ta);
-        glTexCoord2f(v[i].u, 1.0f - v[i].v);
+        glTexCoord2f(v[i].u, v[i].v);
         glVertex3f(v[i].x, v[i].y, v[i].z);
     }
     glEnd();
@@ -309,7 +310,7 @@ void p_audio_beep(float freq, float seconds, float volume) { beep_freq = freq; b
 bool p_stream_ok(void) { return true; }
 int p_stream_space(void) {
     int used = (ring_w - ring_r) & 32767;
-    return 32767 - used;
+return 32767 - used;
 }
 void p_stream_write(const int16_t *lr, int frames) {
 for (int i = 0; i < frames; i++) {
@@ -362,10 +363,6 @@ if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
 if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
 if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
-if (pad.ry < 40)  held |= K_CUP;
-if (pad.ry > 215) held |= K_CDOWN;
-if (pad.rx < 40)  held |= K_CLEFT;
-if (pad.rx > 215) held |= K_CRIGHT;
 Input in;
 memset(&in, 0, sizeof(in));
 in.held = held;
