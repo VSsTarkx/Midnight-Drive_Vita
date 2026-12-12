@@ -350,7 +350,6 @@ game_update(&in, dt);
 game_render(0.0f);
 }
 game_exit();
-vglEnd();
 sceKernelExitProcess(0);
 return 0;
 }
