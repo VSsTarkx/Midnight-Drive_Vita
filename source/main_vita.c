@@ -26,11 +26,11 @@ static GLuint atlas_tex = 0;
 static GLuint img_tex[64];
 static int img_count = 0;
 static int cur_screen = SCR_TOP_LEFT;
-static bool show_bottom_overlay = false;
+static bool pip_bottom = true;
 
 void p_begin_frame(void) {
     glViewport(0, 0, VITA_W, VITA_H);
-    glClearColor(0.04f, 0.04f, 0.07f, 1.0f);
+    glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
@@ -41,51 +41,45 @@ void p_end_frame(void) {
 void p_target(int screen, uint32_t clear) {
     cur_screen = screen;
     if (screen == SCR_TOP_RIGHT) return;
+    if (screen == SCR_BOTTOM && !pip_bottom) return;
 
-    float r = (clear & 0xFF) / 255.0f;
-    float g = ((clear >> 8) & 0xFF) / 255.0f;
-    float b = ((clear >> 16) & 0xFF) / 255.0f;
-    float a = ((clear >> 24) & 0xFF) / 255.0f;
-
-    if (screen == SCR_TOP_LEFT) {
+    if (screen == SCR_BOTTOM) {
+        glViewport(660, 12, 288, 216);
+    } else {
         glViewport(0, 0, VITA_W, VITA_H);
-        if (clear) {
-            glClearColor(r, g, b, a);
+    }
+
+    if (clear) {
+        float r = (clear & 0xFF) / 255.0f;
+        float g = ((clear >> 8) & 0xFF) / 255.0f;
+        float b = ((clear >> 16) & 0xFF) / 255.0f;
+        float a = ((clear >> 24) & 0xFF) / 255.0f;
+        glClearColor(r, g, b, a);
+        if (screen == SCR_BOTTOM) {
+            glEnable(GL_SCISSOR_TEST);
+            glScissor(660, 12, 288, 216);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            glDisable(GL_SCISSOR_TEST);
+        } else {
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         }
-    } else if (screen == SCR_BOTTOM) {
-        if (!show_bottom_overlay) return;
-        int w = 480, h = 360;
-        int x = (VITA_W - w) / 2;
-        int y = (VITA_H - h) / 2;
-        glViewport(x, y, w, h);
-        glScissor(x, y, w, h);
-        glEnable(GL_SCISSOR_TEST);
-        if (clear) {
-            glClearColor(r, g, b, a);
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        }
-        glDisable(GL_SCISSOR_TEST);
     }
 }
 
 void p_mode3d(float fovy, float znear, float zfar, float eye) {
     (void)eye;
-    if (cur_screen == SCR_TOP_RIGHT) return;
-    if (cur_screen == SCR_BOTTOM && !show_bottom_overlay) return;
-
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     float aspect = (float)VITA_W / (float)VITA_H;
     float top = znear * tanf(fovy * 0.5f);
     float right = top * aspect;
     glFrustum(-right, right, -top, top, znear, zfar);
+    glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
     glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LEQUAL);
     glDepthMask(GL_TRUE);
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
@@ -112,9 +106,6 @@ void p_fog(float start, float end, uint32_t color) {
 }
 
 void p_mode2d(void) {
-    if (cur_screen == SCR_TOP_RIGHT) return;
-    if (cur_screen == SCR_BOTTOM && !show_bottom_overlay) return;
-
     glDisable(GL_FOG);
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
@@ -122,9 +113,9 @@ void p_mode2d(void) {
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     if (cur_screen == SCR_BOTTOM) {
-        glOrtho(0.0, 320.0, 240.0, 0.0, -1.0, 1.0);
+        glOrtho(0, 320, 240, 0, -1, 1);
     } else {
-        glOrtho(0.0, 400.0, 240.0, 0.0, -1.0, 1.0);
+        glOrtho(0, 400, 240, 0, -1, 1);
     }
 
     glMatrixMode(GL_MODELVIEW);
@@ -172,9 +163,6 @@ static void apply_mat34(const Mat34 *mv) {
 }
 
 static void render_vertices(const Vertex *v, int count, uint32_t tint) {
-    if (cur_screen == SCR_TOP_RIGHT) return;
-    if (cur_screen == SCR_BOTTOM && !show_bottom_overlay) return;
-
     float tr = (tint & 0xFF) / 255.0f;
     float tg = ((tint >> 8) & 0xFF) / 255.0f;
     float tb = ((tint >> 16) & 0xFF) / 255.0f;
@@ -186,7 +174,7 @@ static void render_vertices(const Vertex *v, int count, uint32_t tint) {
                   (v[i].g / 255.0f) * tg,
                   (v[i].b / 255.0f) * tb,
                   (v[i].a / 255.0f) * ta);
-        glTexCoord2f(v[i].u, v[i].v);
+        glTexCoord2f(v[i].u, 1.0f - v[i].v);
         glVertex3f(v[i].x, v[i].y, v[i].z);
     }
     glEnd();
@@ -194,7 +182,9 @@ static void render_vertices(const Vertex *v, int count, uint32_t tint) {
 
 void p_draw_mesh(const Mesh *m, int first, int count, const Mat34 *modelview, uint32_t tint) {
     if (!m || count <= 0 || first < 0 || first + count > m->count) return;
-    if (cur_screen == SCR_TOP_RIGHT || (cur_screen == SCR_BOTTOM && !show_bottom_overlay)) return;
+    if (cur_screen == SCR_TOP_RIGHT) return;
+    if (cur_screen == SCR_BOTTOM && !pip_bottom) return;
+
     glPushMatrix();
     apply_mat34(modelview);
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
@@ -204,7 +194,9 @@ void p_draw_mesh(const Mesh *m, int first, int count, const Mat34 *modelview, ui
 
 void p_draw_stream(const Vertex *v, int count, const Mat34 *modelview, uint32_t tint) {
     if (!v || count <= 0) return;
-    if (cur_screen == SCR_TOP_RIGHT || (cur_screen == SCR_BOTTOM && !show_bottom_overlay)) return;
+    if (cur_screen == SCR_TOP_RIGHT) return;
+    if (cur_screen == SCR_BOTTOM && !pip_bottom) return;
+
     glPushMatrix();
     apply_mat34(modelview);
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
@@ -236,40 +228,72 @@ int p_img_create(const uint8_t *rgba, int w, int h) {
 
 void p_img_draw(int img, float x, float y, float w, float h, uint32_t tint) {
     if (img < 0 || img >= img_count) return;
-    if (cur_screen == SCR_TOP_RIGHT || (cur_screen == SCR_BOTTOM && !show_bottom_overlay)) return;
+    if (cur_screen == SCR_TOP_RIGHT) return;
+    if (cur_screen == SCR_BOTTOM && !pip_bottom) return;
+
     glBindTexture(GL_TEXTURE_2D, img_tex[img]);
     glColor4ub(tint & 0xFF, (tint >> 8) & 0xFF, (tint >> 16) & 0xFF, (tint >> 24) & 0xFF);
     glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f); glVertex2f(x, y);
-    glTexCoord2f(1.0f, 0.0f); glVertex2f(x + w, y);
-    glTexCoord2f(1.0f, 1.0f); glVertex2f(x + w, y + h);
-    glTexCoord2f(0.0f, 1.0f); glVertex2f(x, y + h);
+    glTexCoord2f(0.0f, 1.0f); glVertex2f(x, y);
+    glTexCoord2f(1.0f, 1.0f); glVertex2f(x + w, y);
+    glTexCoord2f(1.0f, 0.0f); glVertex2f(x + w, y + h);
+    glTexCoord2f(0.0f, 0.0f); glVertex2f(x, y + h);
     glEnd();
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
 }
 
-/* --- Áudio Real PS Vita (sceAudioOut) --- */
-#define RING_MASK 32767
 static int16_t ring_buf[32768 * 2];
 static volatile int ring_r = 0, ring_w = 0;
 static float stream_vol = 1.0f;
 static volatile bool audio_running = true;
 
-static int audio_thread_func(SceSize args, void *argp) {
+static volatile float eng_pitch = 0.0f, eng_vol = 0.0f;
+static volatile int eng_elec = 0;
+static volatile float skid_vol = 0.0f;
+static volatile float beep_freq = 0.0f, beep_vol = 0.0f;
+static volatile int beep_samples = 0;
+
+static int audio_thread(SceSize args, void *argp) {
     (void)args; (void)argp;
     int port = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_BGM, 1024, 22050, SCE_AUDIO_OUT_MODE_STEREO);
     if (port < 0) return 0;
     int16_t out[1024 * 2];
+    float eng_ph = 0.0f, beep_ph = 0.0f;
+    uint32_t rng = 123456789u;
+
     while (audio_running) {
         for (int i = 0; i < 1024; i++) {
+            int32_t l = 0, r = 0;
             if (ring_r != ring_w) {
-                out[i * 2]     = ring_buf[ring_r * 2];
-                out[i * 2 + 1] = ring_buf[ring_r * 2 + 1];
-                ring_r = (ring_r + 1) & RING_MASK;
-            } else {
-                out[i * 2] = 0;
-                out[i * 2 + 1] = 0;
+                l += ring_buf[ring_r * 2];
+                r += ring_buf[ring_r * 2 + 1];
+                ring_r = (ring_r + 1) & 32767;
             }
+            if (eng_vol > 0.01f && eng_pitch > 0.01f) {
+                float hz = eng_elec ? (90.0f + eng_pitch * 260.0f) : (35.0f + eng_pitch * 115.0f);
+                eng_ph += hz / 22050.0f;
+                if (eng_ph >= 1.0f) eng_ph -= 1.0f;
+                float s = eng_elec ? sinf(eng_ph * 6.28318f) : ((eng_ph < 0.5f ? 1.0f : -1.0f) * 0.6f + (eng_ph * 2.0f - 1.0f) * 0.4f);
+                int32_t es = (int32_t)(s * eng_vol * 6500.0f);
+                l += es; r += es;
+            }
+            if (skid_vol > 0.01f) {
+                rng = rng * 1664525u + 1013904223u;
+                float nz = ((int32_t)(rng >> 16) / 32768.0f);
+                int32_t ss = (int32_t)(nz * skid_vol * 5000.0f);
+                l += ss; r += ss;
+            }
+            if (beep_samples > 0) {
+                beep_ph += beep_freq / 22050.0f;
+                if (beep_ph >= 1.0f) beep_ph -= 1.0f;
+                int32_t bs = (int32_t)(sinf(beep_ph * 6.28318f) * beep_vol * 9000.0f);
+                l += bs; r += bs;
+                beep_samples--;
+            }
+            if (l > 32767) l = 32767; if (l < -32768) l = -32768;
+            if (r > 32767) r = 32767; if (r < -32768) r = -32768;
+            out[i * 2] = (int16_t)l;
+            out[i * 2 + 1] = (int16_t)r;
         }
         sceAudioOutOutput(port, out);
     }
@@ -278,51 +302,45 @@ static int audio_thread_func(SceSize args, void *argp) {
 }
 
 bool p_audio_ok(void) { return true; }
-void p_audio_engine(float pitch, float volume, int electric) { (void)pitch; (void)volume; (void)electric; }
-void p_audio_skid(float volume) { (void)volume; }
-void p_audio_beep(float freq, float seconds, float volume) { (void)freq; (void)seconds; (void)volume; }
+void p_audio_engine(float pitch, float volume, int electric) { eng_pitch = pitch; eng_vol = volume; eng_elec = electric; }
+void p_audio_skid(float volume) { skid_vol = volume; }
+void p_audio_beep(float freq, float seconds, float volume) { beep_freq = freq; beep_vol = volume; beep_samples = (int)(seconds * 22050.0f); }
 
 bool p_stream_ok(void) { return true; }
 int p_stream_space(void) {
-    int used = (ring_w - ring_r) & RING_MASK;
-    return RING_MASK - used;
+    int used = (ring_w - ring_r) & 32767;
+    return 32767 - used;
 }
 void p_stream_write(const int16_t *lr, int frames) {
-    for (int i = 0; i < frames; i++) {
-        int next = (ring_w + 1) & RING_MASK;
-        if (next == ring_r) break;
-        ring_buf[ring_w * 2]     = (int16_t)(lr[i * 2] * stream_vol);
-        ring_buf[ring_w * 2 + 1] = (int16_t)(lr[i * 2 + 1] * stream_vol);
-        ring_w = next;
-    }
+for (int i = 0; i < frames; i++) {
+int next = (ring_w + 1) & 32767;
+if (next == ring_r) break;
+ring_buf[ring_w * 2]     = (int16_t)(lr[i * 2] * stream_vol);
+ring_buf[ring_w * 2 + 1] = (int16_t)(lr[i * 2 + 1] * stream_vol);
+ring_w = next;
+}
 }
 void p_stream_rate(int hz) { (void)hz; }
 void p_stream_volume(float v) { stream_vol = v; }
 void p_stream_flush(void) { ring_r = ring_w = 0; }
-
 const char *p_save_dir(void) { return "ux0:data/MidnightDrive/"; }
 const char *p_data_dir(void) { return "app0:romfs/"; }
 const char *p_sd_root(void)  { return "ux0:"; }
-
 uint32_t p_random_seed(void) {
-    SceRtcTick tick;
-    sceRtcGetCurrentTick(&tick);
-    return (uint32_t)tick.tick;
+SceRtcTick tick;
+sceRtcGetCurrentTick(&tick);
+return (uint32_t)tick.tick;
 }
-
 int main(int argc, char *argv[]) {
-    (void)argc; (void)argv;
-
-    sceIoMkdir("ux0:data/MidnightDrive", 0777);
-    sceIoMkdir("ux0:data/MidnightDrive/musique", 0777);
-
-    vglInit(0x800000);
-    vglWaitVblankStart(GL_TRUE);
-
-SceUID audio_thid = sceKernelCreateThread("md_audio", audio_thread_func, 0x10000100, 0x10000, 0, 0, NULL);
-if (audio_thid >= 0) sceKernelStartThread(audio_thid, 0, NULL);
+(void)argc; (void)argv;
+sceIoMkdir("ux0:data/MidnightDrive", 0777);
+sceIoMkdir("ux0:data/MidnightDrive/musique", 0777);
+vglInit(0x800000);
+vglWaitVblankStart(GL_TRUE);
 sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG);
 sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT, SCE_TOUCH_SAMPLING_STATE_START);
+SceUID thid = sceKernelCreateThread("audio_thread", audio_thread, 0x10000100, 0x10000, 0, 0, NULL);
+if (thid >= 0) sceKernelStartThread(thid, 0, NULL);
 game_init();
 uint32_t prev_held = 0;
 bool prev_touch = false;
@@ -344,38 +362,30 @@ if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
 if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
 if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
-if (pad.ry < 64)  held |= K_CUP;
-if (pad.ry > 192) held |= K_CDOWN;
-if (pad.rx < 64)  held |= K_CLEFT;
-if (pad.rx > 192) held |= K_CRIGHT;
-uint32_t down = held & ~prev_held;
-if (down & K_SELECT) {
-show_bottom_overlay = !show_bottom_overlay;
-}
+if (pad.ry < 40)  held |= K_CUP;
+if (pad.ry > 215) held |= K_CDOWN;
+if (pad.rx < 40)  held |= K_CLEFT;
+if (pad.rx > 215) held |= K_CRIGHT;
 Input in;
 memset(&in, 0, sizeof(in));
 in.held = held;
-in.down = down;
+in.down = held & ~prev_held;
 prev_held = held;
+if (in.down & K_SELECT) {
+pip_bottom = !pip_bottom;
+}
 float sx = (pad.lx - 128) / 128.0f;
 float sy = -(pad.ly - 128) / 128.0f;
-in.stick_x = fabsf(sx) > 0.15f ? sx : 0.0f;
-in.stick_y = fabsf(sy) > 0.15f ? sy : 0.0f;
+in.stick_x = fabsf(sx) > 0.20f ? sx : 0.0f;
+in.stick_y = fabsf(sy) > 0.25f ? sy : 0.0f;
 SceTouchData touch;
 sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
 if (touch.reportNum > 0) {
-SceTouchReport *rep = touch.report;
-int tx = rep->x / 2;
-int ty = rep->y / 2;
-int w = 480, h = 360;
-int ox = (VITA_W - w) / 2;
-int oy = (VITA_H - h) / 2;
-if (show_bottom_overlay && tx >= ox && tx < ox + w && ty >= oy && ty < oy + h) {
+SceTouchReport *rep = &touch.report[0];
 in.touch_held = true;
 in.touch_down = !prev_touch;
-in.tx = (tx - ox) * 320 / w;
-in.ty = (ty - oy) * 240 / h;
-}
+in.tx = (rep->x * 320) / 1920;
+in.ty = (rep->y * 240) / 1080;
 }
 prev_touch = in.touch_held;
 SceRtcTick now;
