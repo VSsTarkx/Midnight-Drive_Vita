@@ -364,7 +364,7 @@ if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
 if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
 if (pad.rx < 40)                     held |= K_CLEFT;
-if (pad.rx < 215)                    held |= K_CRIGHT;
+if (pad.rx > 215)                    held |= K_CRIGHT;
 Input in;
 memset(&in, 0, sizeof(in));
 in.held = held;
