@@ -683,15 +683,12 @@ int music_browse(const char *dir, MusEntry *out, int max)
     while ((e = readdir(d)) != NULL && n < max) {
         const char *nm = e->d_name;
         if (nm[0] == '.' || strlen(nm) >= sizeof out[0].name || strlen(dir) + strlen(nm) + 2 >= sizeof path) continue;
-        snprintf(path, sizeof path, "%s%s", dir, nm);
-        /* dossier ? on se fie d'abord à d_type : sur certains systèmes (émulateurs) stat() prend un dossier pour un fichier */
-        int isdir = e->d_type == DT_DIR;
+        snprintf(path, sizeof path, "%s%s", dir, nm);   
         struct stat st;
         memset(&st, 0, sizeof st);
-        if (e->d_type == DT_UNKNOWN || e->d_type == DT_LNK) {
-            if (stat(path, &st) != 0) continue;
-            isdir = S_ISDIR(st.st_mode);
-        } else if (!isdir && stat(path, &st) != 0) continue;
+        if (stat(path, &st) != 0) continue;
+        int isdir = S_ISDIR(st.st_mode);
+
         if (!isdir && !is_audio(nm)) continue;
         MusEntry *m = &out[n];
         memset(m, 0, sizeof *m);
