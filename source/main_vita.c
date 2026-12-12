@@ -11,13 +11,11 @@
 #include <stdio.h>
 #include <math.h>
 
-/* Inclui a lógica principal do jogo (igual o banc.c faz) */
 #include "core/game.c"
 
 #define VITA_W 960
 #define VITA_H 544
 
-/* Posição da tela inferior (320x240) no canto inferior direito do Vita */
 #define SUB_W 320
 #define SUB_H 240
 #define SUB_X (VITA_W - SUB_W - 16)
@@ -34,8 +32,6 @@ static int img_count = 0;
 static int cur_screen = SCR_TOP_LEFT;
 static bool is_3d_mode = false;
 
-/* ---- Vídeo e vitaGL ---- */
-
 void p_begin_frame(void) {
     glViewport(0, 0, VITA_W, VITA_H);
     glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
@@ -48,7 +44,7 @@ void p_end_frame(void) {
 
 void p_target(int screen, uint32_t clear) {
     cur_screen = screen;
-    if (screen == SCR_TOP_RIGHT) return; /* Ignora olho direito (3D estereoscópico do 3DS) */
+    if (screen == SCR_TOP_RIGHT) return;
 
     float r = (clear & 0xFF) / 255.0f;
     float g = ((clear >> 8) & 0xFF) / 255.0f;
@@ -62,7 +58,6 @@ void p_target(int screen, uint32_t clear) {
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         }
     } else if (screen == SCR_BOTTOM) {
-        /* No OpenGL o Y=0 é embaixo, então invertemos o Y para desenhar no canto inferior direito */
         int gl_y = VITA_H - SUB_Y - SUB_H;
         glViewport(SUB_X, gl_y, SUB_W, SUB_H);
         glScissor(SUB_X, gl_y, SUB_W, SUB_H);
@@ -122,7 +117,6 @@ void p_mode2d(void) {
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    /* Mantém as coordenadas virtuais nativas do jogo (400x240 em cima, 320x240 embaixo) */
     if (cur_screen == SCR_BOTTOM) {
         glOrtho(0, 320, 240, 0, -1, 1);
     } else {
@@ -143,8 +137,6 @@ void p_depth(bool test, bool write) {
     else glDisable(GL_DEPTH_TEST);
     glDepthMask(write ? GL_TRUE : GL_FALSE);
 }
-
-/* ---- Malhas e Desenho ---- */
 
 Mesh *p_mesh_create(const Vertex *v, int count) {
     if (!v || count <= 0) return NULL;
@@ -211,8 +203,6 @@ void p_draw_stream(const Vertex *v, int count, const Mat34 *modelview, uint32_t 
     glPopMatrix();
 }
 
-/* ---- Texturas e Imagens 2D ---- */
-
 void p_tex_set(const uint8_t *rgba, int w, int h) {
     if (!atlas_tex) glGenTextures(1, &atlas_tex);
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
@@ -248,8 +238,6 @@ void p_img_draw(int img, float x, float y, float w, float h, uint32_t tint) {
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
 }
 
-/* ---- Áudio (Stub funcional para compilar sem travar; rádio usa buffer circular) ---- */
-
 static int16_t ring_buf[32768 * 2];
 static volatile int ring_r = 0, ring_w = 0;
 static float stream_vol = 1.0f;
@@ -277,8 +265,6 @@ void p_stream_rate(int hz) { (void)hz; }
 void p_stream_volume(float v) { stream_vol = v; }
 void p_stream_flush(void) { ring_r = ring_w = 0; }
 
-/* ---- Sistema de Arquivos e Random ---- */
-
 const char *p_save_dir(void) { return "ux0:data/MidnightDrive/"; }
 const char *p_data_dir(void) { return "app0:romfs/"; }
 const char *p_sd_root(void)  { return "ux0:"; }
@@ -289,15 +275,13 @@ uint32_t p_random_seed(void) {
     return (uint32_t)tick.tick;
 }
 
-/* ---- Loop Principal do PS Vita ---- */
-
 int main(int argc, char *argv[]) {
     (void)argc; (void)argv;
 
     sceIoMkdir("ux0:data/MidnightDrive", 0777);
     sceIoMkdir("ux0:data/MidnightDrive/musique", 0777);
 
-    vglInit(0x800000); /* 8 MB de buffer de comandos */
+    vglInit(0x800000);
     vglWaitVblankStart(GL_TRUE);
 
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG);
@@ -322,32 +306,33 @@ int main(int argc, char *argv[]) {
         if (pad.buttons & SCE_CTRL_LTRIGGER) held |= K_L;
         if (pad.buttons & SCE_CTRL_RTRIGGER) held |= K_R;
         if (pad.buttons & SCE_CTRL_START)    held |= K_START;
-if (pad.buttons & SCE_CTRL_SELECT)   held |= K_SELECT;
-if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
-if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
-if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
-if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
-/* Analógico direito mapeado para C-Stick */
-if (pad.ry < 64)  held |= K_CUP;
-if (pad.ry > 192) held |= K_CDOWN;
-if (pad.rx < 64)  held |= K_CLEFT;
-if (pad.rx > 192) held |= K_CRIGHT;
-Input in;
-memset(&in, 0, sizeof(in));
-in.held = held;
-in.down = held & ~prev_held;
-prev_held = held;
-/* Analógico esquerdo (-1..1) com deadzone */
-float sx = (pad.lx - 128) / 128.0f;
-float sy = -(pad.ly - 128) / 128.0f;
+        if (pad.buttons & SCE_CTRL_SELECT)   held |= K_SELECT;
+        if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
+        if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
+        if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
+        if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
+
+        if (pad.ry < 64)  held |= K_CUP;
+        if (pad.ry > 192) held |= K_CDOWN;
+        if (pad.rx < 64)  held |= K_CLEFT;
+        if (pad.rx > 192) held |= K_CRIGHT;
+
+        Input in;
+        memset(&in, 0, sizeof(in));
+        in.held = held;
+        in.down = held & ~prev_held;
+        prev_held = held;
+
+        float sx = (pad.lx - 128) / 128.0f;
+        float sy = -(pad.ly - 128) / 128.0f;
 in.stick_x = fabsf(sx) > 0.15f ? sx : 0.0f;
 in.stick_y = fabsf(sy) > 0.15f ? sy : 0.0f;
-/* Toque frontal mapeado para a janela da tela inferior /
 SceTouchData touch;
 sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
 if (touch.reportNum > 0) {
-int tx = touch.report[0].x / 2; / Coordenadas touch vão de 0..1919 /
-int ty = touch.report[0].y / 2; / 0..1087 */
+SceTouchReport *rep = touch.report;
+int tx = rep->x / 2;
+int ty = rep->y / 2;
 if (tx >= SUB_X && tx < SUB_X + SUB_W && ty >= SUB_Y && ty < SUB_Y + SUB_H) {
 in.touch_held = true;
 in.touch_down = !prev_touch;
@@ -356,7 +341,6 @@ in.ty = ty - SUB_Y;
 }
 }
 prev_touch = in.touch_held;
-/* Delta time real */
 SceRtcTick now;
 sceRtcGetCurrentTick(&now);
 float dt = (now.tick - last_tick.tick) / 1000000.0f;
