@@ -23,7 +23,7 @@ jobs:
           mk('sce_sys/icon0.png',128,128)
           mk('sce_sys/livearea/contents/bg.png',840,500)
           mk('sce_sys/livearea/contents/startup.png',280,158)
-          open('sce_sys/livearea/contents/template.xml','w').write('<livearea style=\"a1\" format-ver=\"01.00\" content-rev=\"1\"><livearea-background><image>bg.png</image></livearea-background><gate><startup-image>startup.png</startup-image></gate></livearea>')"
+          open('sce_sys/livearea/contents/template.xml','w').write('<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<livearea style=\"a1\" format-ver=\"01.00\" content-rev=\"1\">\n  <livearea-background>\n    <image>bg.png</image>\n  </livearea-background>\n  <gate>\n    <startup-image>startup.png</startup-image>\n  </gate>\n</livearea>\n')
           mkdir build && cd build
           cmake ..
           make -j$(nproc)
