@@ -19,8 +19,12 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -Wall -ffast-math")
 
 include_directories(source/core)
 
+file(GLOB CORE_SOURCES "source/core/*.c")
+list(REMOVE_ITEM CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/source/core/game.c")
+
 add_executable(${PROJECT_NAME}
   source/main_vita.c
+  ${CORE_SOURCES}
 )
 
 target_link_libraries(${PROJECT_NAME}
@@ -33,7 +37,11 @@ target_link_libraries(${PROJECT_NAME}
   SceDisplay_stub
   SceGxm_stub
   SceCtrl_stub
+  SceTouch_stub
   SceAudio_stub
+  SceRtc_stub
+  SceAppMgr_stub
+  SceSharedFb_stub
   SceSysmodule_stub
   SceKernelDmacMgr_stub
   SceCommonDialog_stub
