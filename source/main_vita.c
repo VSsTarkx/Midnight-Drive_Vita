@@ -13,6 +13,7 @@
 #include <math.h>
 
 #include "core/game.c"
+#include "core/font_data.h
 
 #define VITA_W 960
 #define VITA_H 544
@@ -23,6 +24,7 @@ struct Mesh {
 };
 
 static GLuint atlas_tex = 0;
+static GLuint font_tex = 0;
 static GLuint img_tex[64];
 static int img_count = 0;
 static int cur_screen = SCR_TOP_LEFT;
@@ -108,10 +110,31 @@ void p_fog(float start, float end, uint32_t color) {
     glFogfv(GL_FOG_COLOR, col);
 }
 
+static GLuint font_tex = 0;
+
 void p_mode2d(void) {
     glDisable(GL_FOG);
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
+
+    if (!font_tex) {
+        uint8_t *rgba = (uint8_t *)malloc(FONT_ATLAS_W * FONT_ATLAS_H * 4);
+        for (int i = 0; i < FONT_ATLAS_W * FONT_ATLAS_H; i++) {
+            rgba[i * 4 + 0] = 255;
+            rgba[i * 4 + 1] = 255;
+            rgba[i * 4 + 2] = 255;
+            rgba[i * 4 + 3] = font_atlas[i];
+        }
+        glGenTextures(1, &font_tex);
+        glBindTexture(GL_TEXTURE_2D, font_tex);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, FONT_ATLAS_W, FONT_ATLAS_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+        free(rgba);
+    }
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -127,7 +150,7 @@ void p_mode2d(void) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, atlas_tex);
+    glBindTexture(GL_TEXTURE_2D, font_tex);
 }
 
 void p_depth(bool test, bool write) {
@@ -243,8 +266,7 @@ void p_img_draw(int img, float x, float y, float w, float h, uint32_t tint) {
     glTexCoord2f(1.0f, 1.0f); glVertex2f(x + w, y + h);
     glTexCoord2f(0.0f, 1.0f); glVertex2f(x, y + h);
     glEnd();
-    glBindTexture(GL_TEXTURE_2D, atlas_tex);
-}
+    glBindTexture(GL_TEXTURE_2D, font_tex);}
 
 static int16_t ring_buf[32768 * 2];
 static volatile int ring_r = 0, ring_w = 0;
@@ -361,7 +383,7 @@ if (pad.buttons & SCE_CTRL_SQUARE)   held |= K_Y;
 if (pad.buttons & SCE_CTRL_LTRIGGER) held |= K_L;
 if (pad.buttons & SCE_CTRL_RTRIGGER) held |= K_R;
 if (pad.buttons & SCE_CTRL_START)    held |= K_START;
-if (pad.buttons & SCE_CTRL_SELECT)   held |= K_SELECT;
+//if (pad.buttons & SCE_CTRL_SELECT)   held |= K_SELECT;
 if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
 if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
