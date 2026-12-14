@@ -119,20 +119,6 @@ float d2_text_width(int font, const char *s)
     return w;
 }
 
-void d2_text(float x, float y, FontSize sz, uint32_t col, const char *s)
-{
-    static int outlining = 0;
-    if (!outlining && col != BLACK && (col & 0xFF000000) != 0) {
-        outlining = 1;
-        uint32_t border = RGBA(0, 0, 0, (col >> 24) & 0xFF);
-        d2_text(x - 1, y, sz, border, s);
-        d2_text(x + 1, y, sz, border, s);
-        d2_text(x, y - 1, sz, border, s);
-        d2_text(x, y + 1, sz, border, s);
-        outlining = 0;
-    }
-    /* ... mantém o código original do d2_text logo abaixo ... */
-
 
 void d2_text(float x, float y, int font, uint32_t c, const char *s) { text_scaled(x, y, font, 1.0f, c, s); }
 
