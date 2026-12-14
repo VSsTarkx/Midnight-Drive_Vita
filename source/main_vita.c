@@ -403,8 +403,8 @@ else if (pad.rx >= 90 && pad.rx <= 165) { trava_radio = 0; }
         }
         prev_touch = in.touch_held;
 
-        SceCtrlTick now;
-        sceCtrlGetCurrentTick(&now);
+        SceRtcTick now;
+        sceRtcGetCurrentTick(&now);
         float dt = (now.tick - last_tick.tick) / 1000000.0f;
         last_tick = now;
         if (dt <= 0.0f || dt > 0.1f) dt = 1.0f / 60.0f;
