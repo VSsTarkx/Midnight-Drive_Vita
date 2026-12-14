@@ -352,7 +352,7 @@ void hud_race_bottom(const Race *r, const Save *s)
     const Car *p = &r->phys;
     const Racer *me = &r->car[0];
     char buf[48], t1[24];
-    d2_rect(4, 4, 196, 168, RGBA(0, 0, 0, 120));
+    //d2_rect(4, 4, 196, 168, RGBA(0, 0, 0, 120));
     hud_map(r->track, r, 4, 4, 196, 168);
     if (r->set.mode == RM_HIGHWAY && track_dynamic(r->track)) {
         snprintf(buf, sizeof buf, "%s · %s", r->track->def->name, track_zone_name(r->track, r->phys.s));
