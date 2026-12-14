@@ -403,28 +403,29 @@ in.stick_x = fabsf(sx) > 0.20f ? sx : 0.0f;
 in.stick_y = fabsf(sy) > 0.25f ? sy : 0.0f;
 SceTouchData touch;
 sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
-if (touch.reportNum > 0) {
-SceTouchReport *rep = &touch.report[0];
-in.touch_held = true;
-in.touch_down = !prev_touch;
-if (G.st == ST_RACE) {
-in.tx = ((rep->x - 1320) * 320) / 576;
-in.ty = ((rep->y - 624) * 240) / 432;
-} else {
-in.tx = ((rep->x - 234) * 320) / 1450;
-in.ty = (rep->y * 240) / 1080;
-}
-prev_touch = in.touch_held;
-SceRtcTick now;
-sceRtcGetCurrentTick(&now);
-float dt = (now.tick - last_tick.tick) / 1000000.0f;
-last_tick = now;
-if (dt <= 0.0f || dt > 0.1f) dt = 1.0f / 60.0f;
-game_update(&in, dt);
-game_render(0.0f);
-}
-audio_running = false;
-game_exit();
-sceKernelExitProcess(0);
-return 0;
+        if (touch.reportNum > 0) {
+            SceTouchReport *rep = &touch.report[0];
+            in.touch_held = true;
+            in.touch_down = !prev_touch;
+            if (G.st == ST_RACE) {
+                in.tx = ((rep->x - 1320) * 320) / 576;
+                in.ty = ((rep->y - 624) * 240) / 432;
+            } else {
+                in.tx = ((rep->x - 234) * 320) / 1450;
+                in.ty = (rep->y * 240) / 1080;
+            }
+        }
+        prev_touch = in.touch_held;
+        SceRtcTick now;
+        sceRtcGetCurrentTick(&now);
+        float dt = (now.tick - last_tick.tick) / 1000000.0f;
+        last_tick = now;
+        if (dt <= 0.0f || dt > 0.1f) dt = 1.0f / 60.0f;
+        game_update(&in, dt);
+        game_render(0.0f);
+    }
+    audio_running = false;
+    game_exit();
+    sceKernelExitProcess(0);
+    return 0;
 }
