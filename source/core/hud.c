@@ -150,7 +150,7 @@ static int aid_value(const Aids *a, int i)
     }
 }
 
-static void panel(float x, float y, float w, float h) { d2_rect(x, y, w, h, PANEL); d2_rect(x, y, 3, h, ACCENT); }
+static void panel(float x, float y, float w, float h) { (void)x; (void)y; (void)w; (void)h; }
 
 static void cockpit(const Race *r)
 {
