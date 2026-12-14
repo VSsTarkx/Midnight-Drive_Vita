@@ -67,9 +67,8 @@ void p_target(int screen, uint32_t clear) {
             float a = ((clear >> 24) & 0xFF) / 255.0f;
             glClearColor(r, g, b, a);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-         }
-      }
-   }
+        }
+    }
 }
 
 void p_mode3d(float fovy, float znear, float zfar, float eye) {
