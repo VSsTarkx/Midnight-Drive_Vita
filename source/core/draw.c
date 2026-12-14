@@ -119,6 +119,33 @@ float d2_text_width(int font, const char *s)
     return w;
 }
 
+static void text_scaled(float x, float y, int font, float k, uint32_t c, const char *s)
+{
+    static int outlining = 0;
+    if (!outlining && c != BLACK && (c & 0xFF000000) != 0) {
+        outlining = 1;
+        uint32_t border = RGBA(0, 0, 0, (c >> 24) & 0xFF);
+        text_scaled(x - 1, y, font, k, border, s);
+        text_scaled(x + 1, y, font, k, border, s);
+        text_scaled(x, y - 1, font, k, border, s);
+        text_scaled(x, y + 1, font, k, border, s);
+        outlining = 0;
+    }
+    x = floorf(x); y = floorf(y);
+    while (*s) {
+        unsigned cp = utf8_next(&s);
+        const Glyph *g = find_glyph(&fonts[font], cp);
+        if (cp != ' ') {
+            float x0 = x + g->xleft * k, x1 = x0 + g->w * k, y1 = y + g->h * k;
+            float u0 = (float)g->x / FONT_ATLAS_W, u1 = (float)(g->x + g->w) / FONT_ATLAS_W;
+            float v0 = (float)g->y / FONT_ATLAS_H, v1 = (float)(g->y + g->h) / FONT_ATLAS_H;
+            reserve(6);
+            put(x0, y, u0, v0, c); put(x1, y, u1, v0, c); put(x1, y1, u1, v1, c);
+            put(x0, y, u0, v0, c); put(x1, y1, u1, v1, c); put(x0, y1, u0, v1, c);
+        }
+        x += g->xadv * k;
+    }
+}
 
 void d2_text(float x, float y, int font, uint32_t c, const char *s) { text_scaled(x, y, font, 1.0f, c, s); }
 
