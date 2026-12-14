@@ -648,9 +648,9 @@ static int menu_input(const Input *in, float dt)
 
 static void menu_draw(void)
 {
-    d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16));
-    for (int i = 0; i < 7; i++) d2_quad4(200 + i * 22, 240, 208 + i * 22, 240, 300 + i * 22, 0, 292 + i * 22, 0, RGBA(255, 255, 255, 7));
-    d2_rect(0, 0, 320, 25, RGBA(0, 0, 0, 150));
+    //d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16));
+    //for (int i = 0; i < 7; i++) d2_quad4(200 + i * 22, 240, 208 + i * 22, 240, 300 + i * 22, 0, 292 + i * 22, 0, RGBA(255, 255, 255, 7));
+    //d2_rect(0, 0, 320, 25, RGBA(0, 0, 0, 150));
     d2_rect(0, 25, 320, 2, ACCENT);
     d2_quad4(0, 0, 12, 0, 6, 25, 0, 25, ACCENT);
     d2_text(18, 4, FM, WHITE, G.title);
@@ -1447,6 +1447,7 @@ static void render_top(float eye)
         p_mode2d(); p_depth(false, false); d2_begin();
         if (G.st == ST_TITLE) {
             logo(34, 1.0f);
+            d2_textc(200, 148, FM, WHITE, "PORT PSV BY VSM GAMMER-YT");
             if (((int)(G.t * 2)) & 1) { d2_rect(96, 192, 208, 24, PANEL); d2_textc(200, 195, FM, WHITE, "Appuyez sur A pour jouer"); }
         } else {
             logo(4, 0.56f);
