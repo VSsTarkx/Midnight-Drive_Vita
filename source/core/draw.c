@@ -136,14 +136,14 @@ static void text_scaled(float x, float y, int font, float k, uint32_t c, const c
         unsigned cp = utf8_next(&s);
         const Glyph *g = find_glyph(&fonts[font], cp);
         if (cp != ' ') {
-            float x0 = x + g->xleft * k, x1 = x0 + g->w * k, y1 = y + g->h * k;
+            float x0 = x + g->left * k, x1 = x0 + g->w * k, y1 = y + g->h * k;
             float u0 = (float)g->x / FONT_ATLAS_W, u1 = (float)(g->x + g->w) / FONT_ATLAS_W;
             float v0 = (float)g->y / FONT_ATLAS_H, v1 = (float)(g->y + g->h) / FONT_ATLAS_H;
             reserve(6);
             put(x0, y, u0, v0, c); put(x1, y, u1, v0, c); put(x1, y1, u1, v1, c);
             put(x0, y, u0, v0, c); put(x1, y1, u1, v1, c); put(x0, y1, u0, v1, c);
         }
-        x += g->xadv * k;
+        x += g->adv * k;
     }
 }
 
