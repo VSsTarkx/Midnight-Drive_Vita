@@ -46,13 +46,19 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_BOTTOM && !pip_bottom) return;
 
     if (screen == SCR_BOTTOM) {
-        glViewport(660, 12, 288, 216);
+        if (G.st == ST_RACE) {
+            glViewport(660, 12, 288, 216);
+        } else {
+            /* Nos menus, centraliza na tela mantendo a proporção 4:3 (725x544) */
+            glViewport(117, 0, 725, 544);
+        }
     } else {
         glViewport(0, 0, VITA_W, VITA_H);
     }
 
     if (clear) {
-        if (screen == SCR_BOTTOM && G.st == ST_RACE) {
+        if (screen == SCR_BOTTOM) {
+            /* Limpa apenas o depth buffer para manter o fundo do menu/mapa transparente */
             glClear(GL_DEPTH_BUFFER_BIT);
         } else {
             float r = (clear & 0xFF) / 255.0f;
@@ -60,16 +66,10 @@ void p_target(int screen, uint32_t clear) {
             float b = ((clear >> 16) & 0xFF) / 255.0f;
             float a = ((clear >> 24) & 0xFF) / 255.0f;
             glClearColor(r, g, b, a);
-            if (screen == SCR_BOTTOM) {
-                glEnable(GL_SCISSOR_TEST);
-                glScissor(660, 12, 288, 216);
-                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-                glDisable(GL_SCISSOR_TEST);
-            } else {
-                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-            }
-        }
-    }
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+         }
+      }
+   }
 }
 
 void p_mode3d(float fovy, float znear, float zfar, float eye) {
@@ -200,7 +200,7 @@ static void render_vertices(const Vertex *v, int count, uint32_t tint) {
                   (v[i].g / 255.0f) * tg,
                   (v[i].b / 255.0f) * tb,
                   (v[i].a / 255.0f) * ta);
-        glTexCoord2f(v[i].u, 1.0f - v[i].v);
+        glTexCoord2f(v[i].u, v[i].v);
         glVertex3f(v[i].x, v[i].y, v[i].z);
     }
     glEnd();
@@ -235,7 +235,7 @@ void p_tex_set(const uint8_t *rgba, int w, int h) {
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
@@ -412,9 +412,8 @@ if (G.st == ST_RACE) {
 in.tx = ((rep->x - 1320) * 320) / 576;
 in.ty = ((rep->y - 624) * 240) / 432;
 } else {
-in.tx = (rep->x * 320) / 1920;
+in.tx = ((rep->x - 234) * 320) / 1450;
 in.ty = (rep->y * 240) / 1080;
-}
 }
 prev_touch = in.touch_held;
 SceRtcTick now;
