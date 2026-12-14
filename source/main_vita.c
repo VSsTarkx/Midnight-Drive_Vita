@@ -387,31 +387,35 @@ if (pad.rx < 60 && !trava_radio) { held |= K_CLEFT; trava_radio = 1; }
 else if (pad.rx > 195 && !trava_radio) { held |= K_CRIGHT; trava_radio = 1; }
 else if (pad.rx >= 90 && pad.rx <= 165) { trava_radio = 0; }
 
-Input in;
-memset(&in, 0, sizeof(in));
-in.held = held;
-in.down = held & ~prev_held;
-prev_held = held;
-float sx = (pad.lx - 128) / 128.0f;
-float sy = -(pad.ly - 128) / 128.0f;
-in.stick_x = fabsf(sx) > 0.20f ? sx : 0.0f;
-in.stick_y = fabsf(sy) > 0.25f ? sy : 0.0f;
-SceTouchData touch;
-sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
-                    in.tx = ((rep->x - 1320) * 320) / 576;
+        Input in;
+        memset(&in, 0, sizeof(in));
+        in.held = held;
+
+        SceTouchData touch;
+        memset(&touch, 0, sizeof(touch));
+        sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
+        if (touch.reportNum > 0) {
+            SceTouchReport *rep = &touch.report[0];
+            in.touch_held = true;
+            in.touch_down = !prev_touch;
+            in.tx = ((rep->x - 1320) * 320) / 576;
             in.ty = ((rep->y - 624) * 240) / 432;
         }
         prev_touch = in.touch_held;
-        SceRtcTick now;
-        sceRtcGetCurrentTick(&now);
+
+        SceCtrlTick now;
+        sceCtrlGetCurrentTick(&now);
         float dt = (now.tick - last_tick.tick) / 1000000.0f;
         last_tick = now;
         if (dt <= 0.0f || dt > 0.1f) dt = 1.0f / 60.0f;
+
         game_update(&in, dt);
         game_render(0.0f);
     }
+
     audio_running = false;
     game_exit();
     sceKernelExitProcess(0);
     return 0;
 }
+
