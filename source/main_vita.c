@@ -387,9 +387,11 @@ if (pad.rx < 60 && !trava_radio) { held |= K_CLEFT; trava_radio = 1; }
 else if (pad.rx > 195 && !trava_radio) { held |= K_CRIGHT; trava_radio = 1; }
 else if (pad.rx >= 90 && pad.rx <= 165) { trava_radio = 0; }
 
-        Input in;
-        memset(&in, 0, sizeof(in));
-        in.held = held;
+      Input in;
+      memset(&in, 0, sizeof(in));
+      in.held = held;
+      in.pressed = held & ~prev_held;
+      prev_held = held;
 
         SceTouchData touch;
         memset(&touch, 0, sizeof(touch));
