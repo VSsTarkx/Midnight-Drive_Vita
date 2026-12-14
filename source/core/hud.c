@@ -352,7 +352,6 @@ void hud_race_bottom(const Race *r, const Save *s)
     const Car *p = &r->phys;
     const Racer *me = &r->car[0];
     char buf[48], t1[24];
-    d2_grad(0, 0, 320, 240, RGB(20, 26, 44), RGB(8, 10, 18));
     d2_rect(4, 4, 196, 168, RGBA(0, 0, 0, 120));
     hud_map(r->track, r, 4, 4, 196, 168);
     if (r->set.mode == RM_HIGHWAY && track_dynamic(r->track)) {
