@@ -13,7 +13,7 @@
 #include <math.h>
 
 #include "core/game.c"
-#include "core/font_data.h
+#include "core/font_data.h"
 
 #define VITA_W 960
 #define VITA_H 544
@@ -110,7 +110,7 @@ void p_fog(float start, float end, uint32_t color) {
     glFogfv(GL_FOG_COLOR, col);
 }
 
-static GLuint font_tex = 0;
+//static GLuint font_tex = 0;
 
 void p_mode2d(void) {
     glDisable(GL_FOG);
