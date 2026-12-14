@@ -45,13 +45,8 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_TOP_RIGHT) return;
     if (screen == SCR_BOTTOM && !pip_bottom) return;
 
-    if (screen == SCR_BOTTOM) {
-        if (G.st == ST_RACE) {
-            glViewport(660, 12, 288, 216);
-        } else {
-            /* Nos menus, centraliza na tela mantendo a proporção 4:3 (725x544) */
-            glViewport(117, 0, 725, 544);
-        }
+       if (screen == SCR_BOTTOM) {
+        glViewport(660, 12, 288, 216);
     } else {
         glViewport(0, 0, VITA_W, VITA_H);
     }
@@ -224,7 +219,7 @@ void p_draw_stream(const Vertex *v, int count, const Mat34 *modelview, uint32_t 
 
     glPushMatrix();
     apply_mat34(modelview);
-    glBindTexture(GL_TEXTURE_2D, atlas_tex);
+    glBindTexture(GL_TEXTURE_2D, font_tex);
     render_vertices(v, count, tint);
     glPopMatrix();
 }
@@ -403,17 +398,8 @@ in.stick_x = fabsf(sx) > 0.20f ? sx : 0.0f;
 in.stick_y = fabsf(sy) > 0.25f ? sy : 0.0f;
 SceTouchData touch;
 sceTouchPeek(SCE_TOUCH_PORT_FRONT, &touch, 1);
-        if (touch.reportNum > 0) {
-            SceTouchReport *rep = &touch.report[0];
-            in.touch_held = true;
-            in.touch_down = !prev_touch;
-            if (G.st == ST_RACE) {
-                in.tx = ((rep->x - 1320) * 320) / 576;
-                in.ty = ((rep->y - 624) * 240) / 432;
-            } else {
-                in.tx = ((rep->x - 234) * 320) / 1450;
-                in.ty = (rep->y * 240) / 1080;
-            }
+                    in.tx = ((rep->x - 1320) * 320) / 576;
+            in.ty = ((rep->y - 624) * 240) / 432;
         }
         prev_touch = in.touch_held;
         SceRtcTick now;
