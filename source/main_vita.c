@@ -130,7 +130,6 @@ void p_mode2d(void) {
     glBindTexture(GL_TEXTURE_2D, atlas_tex);
 }
 
-
 void p_depth(bool test, bool write) {
     if (test) glEnable(GL_DEPTH_TEST);
     else glDisable(GL_DEPTH_TEST);
@@ -178,7 +177,7 @@ static void render_vertices(const Vertex *v, int count, uint32_t tint) {
                   (v[i].g / 255.0f) * tg,
                   (v[i].b / 255.0f) * tb,
                   (v[i].a / 255.0f) * ta);
-        glTexCoord2f(v[i].u, v[i].v);
+        glTexCoord2f(v[i].u, 1.0f - v[i].v);
         glVertex3f(v[i].x, v[i].y, v[i].z);
     }
     glEnd();
