@@ -1451,7 +1451,7 @@ static void render_top(float eye)
         if (G.st == ST_TITLE) {
             logo(34, 1.0f);
     d2_text(6, 226, FS, WHITE, "PORT PSV BY VSM GAMER-YT");
-        if (((int)(G.t * 2)) & 1) { d2_rect(96, 192, 208, 24, PANEL); d2_textc(200, 195, FM, WHITE, "Appuyez sur A pour jouer"); }
+        //if (((int)(G.t * 2)) & 1) { d2_rect(96, 192, 208, 24, PANEL); d2_textc(200, 195, FM, WHITE, "Appuyez sur A pour jouer"); }
         } else {
             logo(4, 0.56f);
             d2_rect(6, 218, 150, 17, PANEL);
