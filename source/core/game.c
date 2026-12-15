@@ -473,20 +473,20 @@ static void build_menu(void)
         case ST_OPTIONS:
         G.title = tr(STR_OPTIONS);
         add(tr(STR_LANGUAGE), tr(STR_LANG_NAME));
-        add("Aides à la conduite", ">");
-        add("Caméra", cam_names[s->camera & 3]);
-        add("Difficulté", diff_names[s->difficulty & 3]);
-        adj("Son", p_audio_ok() ? yesno(s->sound) : "Indisponible");
-        adj("Musique des menus", yesno(s->music));
-        snprintf(b, sizeof b, "%d", s->volume); adj("Volume de la musique", b);
-        if (music_import_pending() > 0) { snprintf(b, sizeof b, "%d à convertir", music_import_pending()); add("Mes MP3 : choisir sur la carte SD", b); }
-        else { snprintf(b, sizeof b, "%d morceau%s", music_mp3_count(), music_mp3_count() > 1 ? "x" : ""); add("Mes MP3 : choisir sur la carte SD", b); }
-        add("Effacer mes MP3 importés", G.confirm == 7 ? "Sûr ?" : "");
-        add("Effacer la sauvegarde", G.confirm == 8 ? "Sûr ?" : "");
+        add(tr(STR_DRIVING_AIDS), ">");
+        add(tr(STR_CAMERA), cam_names[s->camera & 3]);
+        add(tr(STR_DIFFICULTY), diff_names[s->difficulty & 3]);
+        add(tr(STR_SOUND), p_audio_ok() ? yesno(s->sound) : tr(STR_UNAVAILABLE));
+        add(tr(STR_MENU_MUSIC), yesno(s->music));
+        snprintf(b, sizeof b, "%d", s->volume); add(tr(STR_MUSIC_VOL), b);
+        if (music_import_pending() > 0) { snprintf(b, sizeof b, "%d ...", music_import_pending()); add(tr(STR_IMPORT_MP3), b); }
+        else { snprintf(b, sizeof b, music_mp3_count() == 1 ? tr(STR_MP3_READY_ONE) : tr(STR_MP3_READY_MANY), music_mp3_count()); add(tr(STR_IMPORT_MP3), b); }
+        add(tr(STR_DELETE_MP3), G.confirm == 8 ? "!" : "");
+        add(tr(STR_ERASE_SAVE), G.confirm == 9 ? "!" : "");
         break;
     case ST_FILES:
-        G.title = "Choisir mes MP3";
-        if (G.fb_off) add("◀ Dossier précédent", "");
+        G.title = tr(STR_CHOOSE_MP3);
+        if (G.fb_off) add(tr(STR_PREV_FOLDER), "");
         for (int i = 0; i < G.fb_n; i++) {
             const MusEntry *e = &G.fb[i];
             char lab[56], val[24] = "";
