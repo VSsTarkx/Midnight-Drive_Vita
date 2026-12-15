@@ -475,7 +475,7 @@ static void build_menu(void)
         add(tr(STR_LANGUAGE), tr(STR_LANG_NAME));
         add(tr(STR_DRIVING_AIDS), ">");
         add(tr(STR_CAMERA), cam_name(s->camera & 3));
-        add(tr(STR_DIFFICULTY), diff_names(s->difficulty & 3));
+        add(tr(STR_DIFFICULTY), diff_name(s->difficulty & 3));
         add(tr(STR_SOUND), p_audio_ok() ? yesno(s->sound) : tr(STR_UNAVAILABLE));
         add(tr(STR_MENU_MUSIC), yesno(s->music));
         snprintf(b, sizeof b, "%d", s->volume); add(tr(STR_MUSIC_VOL), b);
@@ -569,7 +569,7 @@ static void build_menu(void)
         G.title = c->name;
         snprintf(a, sizeof a, "Course %d/%d", s->champ_race + 1, c->n);
         add(a, track_defs[c->tracks[s->champ_race % c->n]].name);
-        adj("Météo", weather_names[s->weather & 1]);
+        adj("Météo", weather_name[s->weather & 1]);
         add("Aides à la conduite", "▶");
         add("Abandonner", G.confirm == 3 ? "Sûr ?" : "");
         add("Retour", NULL);
@@ -594,7 +594,7 @@ static void build_menu(void)
         add(tr(STR_RESUME), NULL);
         add(tr(STR_RESTART), NULL);
         add("Aides à la conduite", "▶");
-        adj("Caméra", cam_names[G.race.cam & 3]);
+        adj("Caméra", cam_name(G.race.cam & 3));
         if (G.setup.mode == RM_TIME) adj("Voiture fantôme", yesno(s->ghost));
         add(G.setup.mode == RM_LICENCE ? "Quitter l'épreuve" : G.setup.mode == RM_HIGHWAY ? "Terminer : voir le score" : tr(STR_EXIT_RACE), NULL);
         break;
@@ -1358,8 +1358,7 @@ static void top_champ(void)
     backdrop("Classement");
     standings(pts, opp, 48);
     d2_textf(30, 184, FM, CYAN, "Prochaine course : %s", track_defs[champs[id].tracks[G.save.champ_race % champs[id].n]].name);
-    d2_textf(30, 204, FS, GREY, "Voiture engagée : %s  (PP %d)   ·   Difficulté : %s", car_models[G.save.champ_car].name, owned_pp(G.save.champ_car), diff_name(s->difficulty & 3)); // ou G.save.difficulty & 3
-}
+    d2_textf(30, 204, FS, GREY, "Voiture engagée : %s  (PP %d)   ·   Difficulté : %s", car_models[G.save.champ_car].name, owned_pp(G.save.champ_car), diff_name(G.save.difficulty & 3));}
 
 static void top_champend(void)
 {
