@@ -65,12 +65,12 @@ static struct {
     char fb_dir[300];
 } G;
 
-static const char *cam_names[4] = { "Poursuite", "Éloignée", "Capot", "Cockpit" };
-static const char *diff_names[4] = { "Facile", "Normal", "Difficile", "Expert" };
+static const char *cam_name(int i) { int k[4] = { STR_CAM_CHASE, STR_CAM_FAR, STR_CAM_HOOD, STR_CAM_COCKPIT }; return tr(k[i & 3]); }
+static const char *diff_name(int i) { int k[4] = { STR_EASY, STR_MEDIUM, STR_HARD, STR_DIFF_EXPERT }; return tr(k[i & 3]); }
 static const int champ_points[MAX_CARS] = { 10, 7, 5, 3, 2, 1 };
 
-static const char *yesno(int v) { return v ? "Oui" : "Non"; }
-static const char *weather_names[2] = { "Soleil", "Pluie" };
+static const char *yesno(int v) { return v ? tr(STR_YES) : tr(STR_NO); }
+static const char *weather_name(int i) { return tr((i & 1) ? STR_WEATHER_RAIN : STR_WEATHER_SUN); }
 
 /* pistes proposées : circuits, ou les deux autoroutes en mode « autoroute infinie » */
 static int track_ids(int *ids)
@@ -93,7 +93,7 @@ if (music_import_pending() > 0) ids[n++] = SI_IMPORT;
     ids[n++] = SI_AIDS; ids[n++] = SI_GO;
     return n;
 }
-static const char *radio_label(int st) { return st > 0 ? music_title(st) : "Coupée"; }
+static const char *radio_label(int st) { return st > 0 ? music_title(st) : "Desligada"; }
 
 static void money(char *buf, int len, int v)
 {
@@ -105,7 +105,7 @@ static void money(char *buf, int len, int v)
 static void toast(const char *s) { snprintf(G.toast, sizeof G.toast, "%s", s); G.toast_t = 2.6f; }
 static void store(void)
 {
-    if (!save_write(&G.save)) { if (!G.save_failed) toast("Impossible d'écrire la sauvegarde (carte SD ?)"); G.save_failed = 1; }
+    if (!save_write(&G.save)) { if (!G.save_failed) toast("Erro ao Salvar(cartao SD ?)"); G.save_failed = 1; }
 }
 static void beep_move(void) { p_audio_beep(880, 0.025f, 0.18f); }
 static void beep_ok(void) { p_audio_beep(1250, 0.06f, 0.25f); }
@@ -671,21 +671,20 @@ static void menu_draw(void)
             d2_textr(286 - d2_text_width(FM, it->value), y + 4, FM, on ? WHITE : GREY, "◀");
         } else if (it->value[0]) d2_textr(308, y + 4, FM, on ? WHITE : it->vcol, it->value);
     }
-    if (G.back) { d2_rect(4, 215, 84, 22, RGB(45, 55, 92)); d2_textc(46, 219, FS, WHITE, "◀ Retour (B)"); }
+       if (G.back) { d2_rect(4, 215, 84, 22, RGB(45, 55, 92)); d2_textc(46, 219, FS, WHITE, tr(STR_BTN_BACK_VITA)); }
     if (G.st == ST_FILES) {
         int nm = files_marked();
         d2_rect(92, 215, 140, 22, nm || music_import_pending() ? RGB(30, 130, 60) : RGB(45, 55, 92));
         char bt[40];
-        if (nm) snprintf(bt, sizeof bt, "Importer %d (Y)", nm); else snprintf(bt, sizeof bt, "Importer (Y)");
+        if (nm) snprintf(bt, sizeof bt, tr(STR_BTN_IMPORT_N), nm); else snprintf(bt, sizeof bt, "%s", tr(STR_BTN_IMPORT_VITA));
         d2_textc(162, 219, FS, WHITE, bt);
     }
     if (G.preview) {
         if (G.hint) {
-            d2_rect(96, 215, 66, 22, RGB(45, 55, 92)); d2_textc(129, 219, FS, WHITE, "Livrée ▶");
-            d2_rect(166, 215, 64, 22, RGB(135, 25, 35)); d2_textc(198, 219, FS, WHITE, "Valider (A)");
-        } else { d2_rect(112, 215, 100, 22, RGB(135, 25, 35)); d2_textc(162, 219, FS, WHITE, "Valider (A)"); }
+            d2_rect(96, 215, 66, 22, RGB(45, 55, 92)); d2_textc(129, 219, FS, WHITE, tr(STR_BTN_LIVERY));
+            d2_rect(166, 215, 64, 22, RGB(135, 25, 35)); d2_textc(198, 219, FS, WHITE, tr(STR_BTN_OK_VITA));
+        } else { d2_rect(112, 215, 100, 22, RGB(135, 25, 35)); d2_textc(162, 219, FS, WHITE, tr(STR_BTN_OK_VITA)); }
     } else if (G.hint) d2_textc(165, 219, FS, GREY, G.hint);
-    if (G.n > ROWS) {
         d2_rect(236, 215, 38, 22, RGB(45, 55, 92)); d2_textc(255, 219, FS, WHITE, "▲");
         d2_rect(278, 215, 38, 22, RGB(45, 55, 92)); d2_textc(297, 219, FS, WHITE, "▼");
     }
