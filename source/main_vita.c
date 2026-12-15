@@ -45,15 +45,16 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_TOP_RIGHT) return;
     if (screen == SCR_BOTTOM && !pip_bottom) return;
 
-    if (screen == SCR_BOTTOM) {
-        if (g.st == ST_TITLE || g.st == ST_MAIN) {
+        if (screen == SCR_BOTTOM) {
+        int st = game_get_state();
+        if (st == 0 || st == 1) {
             /* Tela inicial e menu principal: centralizada abaixo do logo */
             glViewport(260, 14, 440, 260);
-        } else if (g.st == ST_CARSEL || g.st == ST_DEALER || g.st == ST_GARAGE || g.st == ST_TUNING) {
-            /* Seleção de veículo / garagem: canto inferior direito (livre das barras da esquerda) */
+        } else if (st == 3 || st == 5 || st == 6 || st == 7) {
+            /* Seleção de veículo / garagem: canto inferior direito */
             glViewport(640, 12, 308, 220);
         } else {
-            /* Corrida (ST_RACE) e demais telas: canto inferior esquerdo */
+            /* Corrida e demais telas: canto inferior esquerdo */
             glViewport(12, 12, 288, 216);
         }
     } else {
