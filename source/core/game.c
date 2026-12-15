@@ -405,16 +405,16 @@ static void build_menu(void)
     Save *s = &G.save;
     G.n = 0; G.back = 1; G.hint = NULL; G.title = ""; G.preview = 0;
     switch (G.st) {
-    case ST_MAIN:
-        G.title = "Menu principal";
-        add("Course rapide", NULL);
-        add("Autoroute infinie", "NOUVEAU");
-        add("Mode Carrière", NULL);
-        add("Contre-la-montre", NULL);
-        add("Options et aides", NULL);
-        add("Commandes", NULL);
-        add("Quitter le jeu", NULL);
-        G.hint = "A : valider";
+        case ST_MAIN:
+        G.title = tr(STR_MAIN_MENU);
+        add(tr(STR_QUICK_RACE), NULL);
+        add(tr(STR_HIGHWAY), tr(STR_NEW));
+        add(tr(STR_CAREER), NULL);
+        add(tr(STR_TIME_TRIAL), NULL);
+        add(tr(STR_OPTIONS), NULL);
+        add(tr(STR_CONTROLS), NULL);
+        add(tr(STR_QUIT), NULL);
+        G.hint = tr(STR_CONFIRM);
         break;
     case ST_TRACKSEL:
         G.title = G.mode == RM_TIME ? "Contre-la-montre : circuit" : G.mode == RM_HIGHWAY ? "Autoroute infinie : route" : "Course rapide : circuit";
@@ -470,11 +470,12 @@ static void build_menu(void)
         add("Préréglage débutant", "tout");
         add("Préréglage expert", "rien");
         break;
-    case ST_OPTIONS:
-        G.title = "Options";
-        add("Aides à la conduite", "▶");
-        adj("Caméra", cam_names[s->camera & 3]);
-        adj("Difficulté", diff_names[s->difficulty & 3]);
+        case ST_OPTIONS:
+        G.title = tr(STR_OPTIONS);
+        add(tr(STR_LANGUAGE), tr(STR_LANG_NAME));
+        add("Aides à la conduite", ">");
+        add("Caméra", cam_names[s->camera & 3]);
+        add("Difficulté", diff_names[s->difficulty & 3]);
         adj("Son", p_audio_ok() ? yesno(s->sound) : "Indisponible");
         adj("Musique des menus", yesno(s->music));
         snprintf(b, sizeof b, "%d", s->volume); adj("Volume de la musique", b);
@@ -772,27 +773,28 @@ static void handle_menu(int ev)
         else if (ev == EV_OK && cur == 7) { Aids a = { 1, 1, 1, 1, 1, 1, 1 }; s->aids = a; toast("Toutes les aides activées"); }
         else if (ev == EV_OK && cur == 8) { Aids a = { 0, 0, 0, 0, 0, 0, 0 }; s->aids = a; toast("Toutes les aides coupées"); }
         break;
-    case ST_OPTIONS:
+       case ST_OPTIONS:
         if (ev == EV_BACK) { beep_back(); store(); go_main(); break; }
-        if (cur == 0 && ev == EV_OK) { beep_ok(); G.aids_back = ST_OPTIONS; go(ST_AIDS); }
-        else if (cur == 1) { s->camera = (uint8_t)cycle(s->camera, d, 4); beep_move(); }
-        else if (cur == 2) { s->difficulty = (uint8_t)cycle(s->difficulty, d, 4); beep_move(); }
-        else if (cur == 3) { s->sound = !s->sound; beep_move(); }
-        else if (cur == 4) { s->music = !s->music; beep_move(); }
-        else if (cur == 5) { s->volume = (uint8_t)cycle(s->volume, d, 11); beep_move(); }
-        else if (cur == 6 && ev == EV_OK) {
+        if (cur == 0) { lang_set((cur_lang + (ev == EV_LEFT ? LANG_COUNT - 1 : 1)) % LANG_COUNT); beep_move(); }
+        else if (cur == 1 && ev == EV_OK) { beep_ok(); G.aids_back = ST_OPTIONS; go(ST_AIDS); }
+        else if (cur == 2) { s->camera = (uint8_t)cycle(s->camera, d, 4); beep_move(); }
+        else if (cur == 3) { s->difficulty = (uint8_t)cycle(s->difficulty, d, 4); beep_move(); }
+        else if (cur == 4) { s->sound = !s->sound; beep_move(); }
+        else if (cur == 5) { s->music = !s->music; beep_move(); }
+        else if (cur == 6) { s->volume = (uint8_t)cycle(s->volume, d, 11); beep_move(); }
+        else if (cur == 7 && ev == EV_OK) {
             beep_ok();
             if (!G.fb_dir[0]) snprintf(G.fb_dir, sizeof G.fb_dir, "%s", p_sd_root());
             files_enter(G.fb_dir);
             go(ST_FILES);
         }
-        else if (cur == 7 && ev == EV_OK) {
-            if (music_mp3_count() == 0) { beep_no(); toast("Aucun morceau importé"); }
-            else if (G.confirm != 7) { G.confirm = 7; beep_no(); toast("Vos morceaux importés seront effacés (pas les originaux)"); }
-            else { while (music_mp3_count() > 0 && music_mp3_delete(0)) {} G.confirm = -1; toast("Morceaux importés effacés"); }
-        }
         else if (cur == 8 && ev == EV_OK) {
-            if (G.confirm != 8) { G.confirm = 8; beep_no(); toast("Carrière et records seront effacés"); }
+            if (music_mp3_count() == 0) { beep_no(); toast("Aucun morceau importe"); }
+            else if (G.confirm != 8) { G.confirm = 8; beep_no(); toast("Vos morceaux importes seront effaces (pas les originaux)"); }
+            else { while (music_mp3_count() > 0 && music_mp3_delete(0)) {} G.confirm = -1; toast("Morceaux importes effaces"); }
+        }
+        else if (cur == 9 && ev == EV_OK) {
+            if (G.confirm != 9) { G.confirm = 9; beep_no(); toast("Carriere et records seront effaces"); }
             else {
                 save_default(s);
                 for (int i = 0; i < NTRACKS; i++) { char path[256]; ghost_path(path, sizeof path, i); remove(path); }
