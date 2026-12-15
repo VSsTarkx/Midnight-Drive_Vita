@@ -45,8 +45,17 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_TOP_RIGHT) return;
     if (screen == SCR_BOTTOM && !pip_bottom) return;
 
-       if (screen == SCR_BOTTOM) {
-        glViewport(12, 12, 288, 216);
+    if (screen == SCR_BOTTOM) {
+        if (g.st == ST_TITLE || g.st == ST_MAIN) {
+            /* Tela inicial e menu principal: centralizada abaixo do logo */
+            glViewport(260, 14, 440, 260);
+        } else if (g.st == ST_CARSEL || g.st == ST_DEALER || g.st == ST_GARAGE || g.st == ST_TUNING) {
+            /* Seleção de veículo / garagem: canto inferior direito (livre das barras da esquerda) */
+            glViewport(640, 12, 308, 220);
+        } else {
+            /* Corrida (ST_RACE) e demais telas: canto inferior esquerdo */
+            glViewport(12, 12, 288, 216);
+        }
     } else {
         glViewport(0, 0, VITA_W, VITA_H);
     }
