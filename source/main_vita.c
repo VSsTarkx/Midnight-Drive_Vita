@@ -46,7 +46,7 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_BOTTOM && !pip_bottom) return;
 
        if (screen == SCR_BOTTOM) {
-        glViewport(660, 12, 288, 216);
+        glViewport(12, 12, 288, 216);
     } else {
         glViewport(0, 0, VITA_W, VITA_H);
     }
