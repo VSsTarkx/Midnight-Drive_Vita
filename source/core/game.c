@@ -448,8 +448,8 @@ static void build_menu(void)
                 case SI_GHOST: adj("Voiture fantôme", yesno(s->ghost)); break;
                 case SI_LAPS: snprintf(b, sizeof b, "%d", s->laps); adj("Nombre de tours", b); break;
                 case SI_OPP: snprintf(b, sizeof b, "%d", s->opponents); adj("Adversaires", b); break;
-                case SI_DIFF: adj("Difficulté", diff_names[s->difficulty & 3]); break;
-                case SI_WEATHER: adj("Météo", weather_names[s->weather & 1]); break;
+                case SI_DIFF: adj("Difficulté", diff_name(s->difficulty & 3)); break;
+                case SI_WEATHER: adj("Météo", weather_name(s->weather & 1)); break;
                 case SI_RADIO: adj("Radio", radio_label(s->radio)); break;
                 case SI_IMPORT: snprintf(b, sizeof b, "%d fichier%s", music_import_pending(), music_import_pending() > 1 ? "s" : ""); add("Convertir mes MP3", b); break;
                 case SI_AIDS: add("Aides à la conduite", "▶"); break;
@@ -474,8 +474,8 @@ static void build_menu(void)
         G.title = tr(STR_OPTIONS);
         add(tr(STR_LANGUAGE), tr(STR_LANG_NAME));
         add(tr(STR_DRIVING_AIDS), ">");
-        add(tr(STR_CAMERA), cam_names[s->camera & 3]);
-        add(tr(STR_DIFFICULTY), diff_names[s->difficulty & 3]);
+        add(tr(STR_CAMERA), cam_name(s->camera & 3));
+        add(tr(STR_DIFFICULTY), diff_names(s->difficulty & 3));
         add(tr(STR_SOUND), p_audio_ok() ? yesno(s->sound) : tr(STR_UNAVAILABLE));
         add(tr(STR_MENU_MUSIC), yesno(s->music));
         snprintf(b, sizeof b, "%d", s->volume); add(tr(STR_MUSIC_VOL), b);
@@ -688,7 +688,6 @@ static void menu_draw(void)
         d2_rect(236, 215, 38, 22, RGB(45, 55, 92)); d2_textc(255, 219, FS, WHITE, "▲");
         d2_rect(278, 215, 38, 22, RGB(45, 55, 92)); d2_textc(297, 219, FS, WHITE, "▼");
     }
-}
 
 /* ------------------------------------------------------------ logique des menus */
 static void toggle_aid(int i)
@@ -1359,7 +1358,7 @@ static void top_champ(void)
     backdrop("Classement");
     standings(pts, opp, 48);
     d2_textf(30, 184, FM, CYAN, "Prochaine course : %s", track_defs[champs[id].tracks[G.save.champ_race % champs[id].n]].name);
-    d2_textf(30, 204, FS, GREY, "Voiture engagée : %s  (PP %d)   ·   Difficulté : %s", car_models[G.save.champ_car].name, owned_pp(G.save.champ_car), diff_names[G.save.difficulty & 3]);
+    d2_textf(30, 204, FS, GREY, "Voiture engagée : %s  (PP %d)   ·   Difficulté : %s", car_models[G.save.champ_car].name, owned_pp(G.save.champ_car), diff_name(s->difficulty & 3)); // ou G.save.difficulty & 3
 }
 
 static void top_champend(void)
