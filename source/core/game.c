@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hud.h"
 #include "music.h"
+#include "lang.h"
 
 typedef enum {
     ST_TITLE, ST_MAIN, ST_TRACKSEL, ST_CARSEL, ST_SETUP, ST_AIDS, ST_OPTIONS, ST_HELP,
