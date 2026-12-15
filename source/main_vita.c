@@ -13,6 +13,9 @@
 #include <math.h>
 
 #include "core/game.c"
+#include <psp2/apputil.h>
+#include <psp2/system_param.h>
+#include "core/lang.h"
 #include "core/font_data.h"
 
 #define VITA_W 960
