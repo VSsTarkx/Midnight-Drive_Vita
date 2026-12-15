@@ -49,7 +49,7 @@ void p_target(int screen, uint32_t clear) {
         int st = game_get_state();
         if (st == 0 || st == 1) {
             /* Tela inicial e menu principal: centralizada abaixo do logo */
-            glViewport(260, 14, 440, 260);
+            glViewport(260, 4, 440, 220);
         } else if (st == 3 || st == 5 || st == 6 || st == 7) {
             /* Seleção de veículo / garagem: canto inferior direito */
             glViewport(640, 12, 308, 220);
