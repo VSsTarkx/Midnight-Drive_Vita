@@ -1646,5 +1646,6 @@ void game_exit(void)
     save_write(&G.save);
 }
 int game_get_state(void) {
-    return g.st;
+    return G.st;
 }
+
