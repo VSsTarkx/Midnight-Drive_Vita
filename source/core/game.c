@@ -1645,3 +1645,6 @@ void game_exit(void)
     music_stop();
     save_write(&G.save);
 }
+int game_get_state(void) {
+    return g.st;
+}
