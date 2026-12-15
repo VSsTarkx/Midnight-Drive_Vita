@@ -590,13 +590,13 @@ static void build_menu(void)
         }
         break;
     case ST_PAUSE:
-        G.title = "PAUSE";
-        add("Reprendre", NULL);
-        add("Recommencer", NULL);
+        G.title = tr(STR_PAUSE);
+        add(tr(STR_RESUME), NULL);
+        add(tr(STR_RESTART), NULL);
         add("Aides à la conduite", "▶");
         adj("Caméra", cam_names[G.race.cam & 3]);
         if (G.setup.mode == RM_TIME) adj("Voiture fantôme", yesno(s->ghost));
-        add(G.setup.mode == RM_LICENCE ? "Quitter l'épreuve" : G.setup.mode == RM_HIGHWAY ? "Terminer : voir le score" : "Quitter la course", NULL);
+        add(G.setup.mode == RM_LICENCE ? "Quitter l'épreuve" : G.setup.mode == RM_HIGHWAY ? "Terminer : voir le score" : tr(STR_EXIT_RACE), NULL);
         break;
     case ST_RESULTS:
         G.title = "Résultats";
@@ -1549,7 +1549,7 @@ static void render_bottom(void)
     d2_begin();
         if (G.st == ST_TITLE) {
         d2_rect(70, 170, 180, 34, RGBA(190, 30, 40, 210));
-        d2_textc(160, 178, FM, WHITE, "PRESS X OR START");
+        d2_textc(160, 178, FM, WHITE, tr(STR_PRESS_START));
     } else if (G.st == ST_RACE) {
 
         hud_race_bottom(&G.race, &G.save);
