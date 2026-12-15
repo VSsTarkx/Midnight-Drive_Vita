@@ -12,10 +12,10 @@
 #include <stdio.h>
 #include <math.h>
 
-#include "core/game.c"
 #include <psp2/apputil.h>
 #include <psp2/system_param.h>
 #include "core/lang.h"
+#include "core/game.c"
 #include "core/font_data.h"
 
 #define VITA_W 960
@@ -374,6 +374,30 @@ sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG);
 sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT, SCE_TOUCH_SAMPLING_STATE_START);
 SceUID thid = sceKernelCreateThread("audio_thread", audio_thread, 0x10000100, 0x10000, 0, 0, NULL);
 if (thid >= 0) sceKernelStartThread(thid, 0, NULL);
+        SceAppUtilInitParam init_param;
+    SceAppUtilBootParam boot_param;
+    memset(&init_param, 0, sizeof(init_param));
+    memset(&boot_param, 0, sizeof(boot_param));
+    sceAppUtilInit(&init_param, &boot_param);
+
+    int sys_lang = 0;
+    sceAppUtilSystemParamGetInt(SCE_SYSTEM_PARAM_ID_LANG, &sys_lang);
+    switch (sys_lang) {
+        case SCE_SYSTEM_PARAM_LANG_PORTUGUESE_BR:
+        case SCE_SYSTEM_PARAM_LANG_PORTUGUESE_PT:
+            lang_set(LANG_PT);
+            break;
+        case SCE_SYSTEM_PARAM_LANG_SPANISH:
+            lang_set(LANG_ES);
+            break;
+        case SCE_SYSTEM_PARAM_LANG_FRENCH:
+            lang_set(LANG_FR);
+            break;
+        default:
+            lang_set(LANG_EN);
+            break;
+    }
+
 game_init();
 uint32_t prev_held = 0;
 bool prev_touch = false;
