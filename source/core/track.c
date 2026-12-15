@@ -896,7 +896,7 @@ static void draw_runs(const Track *t, const Mesh *m, int props, const Mat34 *vie
             if (d2 < dist * dist) {
                 float f = dx * fwd.x + dz * fwd.z;
                 float side = fabsf(dx * fwd.z - dz * fwd.x);
-                vis = (d2 < 45 * 45) || (f > -30 && side < f * 1.25f + 60);
+                vis = (d2 < 120 * 120) || (f > -60 && side < f * 2.0f + 120);
             }
         }
         if (vis) {
