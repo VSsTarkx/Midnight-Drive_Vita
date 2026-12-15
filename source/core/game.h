@@ -8,3 +8,4 @@ void game_render(float slider);
 int game_wants_quit(void);
 /* le jeu doit-il être mis en pause (fermeture du couvercle, menu HOME) ? */
 void game_suspend(void);
+int game_get_state(void);
