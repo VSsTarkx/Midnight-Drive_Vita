@@ -338,12 +338,10 @@ void hud_race_top(const Race *r, const Save *s, const float *medals)
         } else d2_text_big(200, 80, FB, 1.0f, WHITE, "Prêt ?");
         for (int i = 0; i < 3; i++) d2_circle(176 + i * 24, 140, 8, r->countdown < 3 - i ? ACCENT : RGB(60, 25, 28));
     }
-    if (r->msg_time > 0 && r->msg[0]) {
-        float w = d2_text_width(FB, r->msg);
-        float k = w > 370 ? 370 / w : 1.0f;
-        d2_rect(200 - w * k / 2 - 10, 70, w * k + 20, 34 * k + 2, PANEL);
-        d2_text_big(200, 70, FB, k, r->msg_col, r->msg);
+       if (r->msg_time > 0 && r->msg[0]) {
+        d2_textc(200, 76, FM, r->msg_col, r->msg);
     }
+
     if (r->wrong_t > 0.8f && ((int)(r->time * 3) & 1)) d2_text_big(200, 108, FB, 1.0f, ACCENT, "SENS INTERDIT !");
 }
 
