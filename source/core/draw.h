@@ -10,7 +10,7 @@
 #define BLACK RGB(0, 0, 0)
 #define GREY  RGB(150, 155, 165)
 #define DARK  RGB(22, 24, 32)
-#define PANEL RGBA(14, 18, 30, 205)
+#define PANEL RGBA(14, 18, 30, 0)
 #define ACCENT RGB(235, 40, 45)
 #define GOLD  RGB(255, 205, 60)
 #define GREEN RGB(70, 220, 110)
