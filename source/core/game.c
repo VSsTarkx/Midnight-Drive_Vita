@@ -1545,8 +1545,8 @@ static void render_bottom(void)
     p_depth(false, false);
     d2_begin();
         if (G.st == ST_TITLE) {
-        d2_rect(70, 178, 180, 32, RGBA(190, 30, 40, 220));
-        d2_textc(160, 186, FM, WHITE, "Touchez pour commencer");
+        d2_rect(70, 170, 180, 34, RGBA(190, 30, 40, 210));
+        d2_textc(160, 178, FM, WHITE, "PRESS X OR START");
     } else if (G.st == ST_RACE) {
 
         hud_race_bottom(&G.race, &G.save);
