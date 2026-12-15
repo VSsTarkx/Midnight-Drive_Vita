@@ -1038,7 +1038,7 @@ static int hw_seg_visible(const Seg *g, V3 eye, V3 fwd, float dist)
     if (d2 >= dist * dist) return 0;
     float f = dx * fwd.x + dz * fwd.z;
     float side = fabsf(dx * fwd.z - dz * fwd.x);
-    return (d2 < 45 * 45) || (f > -30 && side < f * 1.25f + 60);
+    return (d2 < 120 * 120) || (f > -60 && side < f * 2.0f + 120);
 }
 
 static void hw_draw_pass(const Track *t, const Mat34 *view, V3 eye, V3 fwd, float dist, int pass)
