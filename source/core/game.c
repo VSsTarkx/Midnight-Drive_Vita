@@ -1507,34 +1507,35 @@ static void render_top(float eye)
     case ST_CHAMP: top_champ(); break;
     case ST_CHAMPEND: top_champend(); break;
     case ST_LICENCES: top_licence(); break;
-    case ST_OPTIONS:
-        backdrop("Options");
-        logo(46, 0.52f);
-        d2_textc(200, 160, FM, WHITE, "Réglez le jeu comme vous l'aimez.");
-        if (!p_audio_ok()) wrapped(24, 188, 352, FS, GOLD, "Son indisponible : il faut le fichier 3ds/dspfirm.cdc sur la carte SD (voir la notice).");
-        else if (G.cursor[ST_OPTIONS] == 6) wrapped(24, 182, 352, FS, GOLD, "Choisissez vos fichiers .mp3 ou .wav n'importe où sur la carte SD. Ils passeront sur la station « Mes MP3 » de la radio.");
+        case ST_OPTIONS:
+        backdrop(tr(STR_OPTIONS));
+        logo(66, 0.52f);
+        d2_textc(200, 160, FM, WHITE, tr(STR_OPT_DESC));
+        if (!p_audio_ok()) wrapped(24, 188, 352, FS, GOLD, tr(STR_UNAVAILABLE));
         break;
     case ST_FILES: {
-        backdrop("Choisir mes MP3");
-        d2_rect(16, 50, 368, 168, PANEL); d2_rect(16, 50, 4, 168, ACCENT);
+        backdrop(tr(STR_CHOOSE_MP3));
+        d2_rect(16, 56, 368, 168, PANEL); d2_rect(16, 56, 4, 168, ACCENT);
         d2_text(30, 58, FS, GREY, "Dossier :");
-        { char dd[64]; const char *d = G.fb_dir; size_t n = strlen(d); if (n > 44) { d += n - 41; snprintf(dd, sizeof dd, "...%s", d); } else snprintf(dd, sizeof dd, "%s", d); d2_text(30, 72, FM, GOLD, dd); }
-        float y = wrapped(30, 100, 340, FS, WHITE, "A : ouvrir un dossier, ou cocher un fichier.");
-        y = wrapped(30, y + 4, 340, FS, WHITE, "X : tout cocher dans ce dossier.");
-        y = wrapped(30, y + 4, 340, FS, WHITE, "Y : importer les fichiers cochés (la musique est préparée une seule fois).");
-        y = wrapped(30, y + 4, 340, FS, WHITE, "B : dossier précédent ou retour.");
-        char c[64]; snprintf(c, sizeof c, "Mes MP3 : %d morceau%s prêt%s", music_mp3_count(), music_mp3_count() > 1 ? "x" : "", music_mp3_count() > 1 ? "s" : "");
+        { char dd[44]; const char *d = G.fb_dir; size_t n = strlen(d); if (n > 44) { d += n - 41; snprintf(dd, sizeof dd, "...%s", d); } else snprintf(dd, sizeof dd, "%s", d); d2_text(30, 74, FS, WHITE, dd); }
+        float y = wrapped(30, 100, 340, FS, WHITE, tr(STR_MP3_HELP_1));
+        y = wrapped(30, y + 4, 340, FS, WHITE, tr(STR_MP3_HELP_2));
+        y = wrapped(30, y + 4, 340, FS, WHITE, tr(STR_MP3_HELP_3));
+        y = wrapped(30, y + 4, 340, FS, WHITE, tr(STR_BACK));
+        char c[64]; snprintf(c, sizeof c, music_mp3_count() == 1 ? tr(STR_MP3_READY_ONE) : tr(STR_MP3_READY_MANY), music_mp3_count());
         d2_text(30, 196, FM, GREEN, c);
         break;
     }
     case ST_IMPORT:
-        backdrop("Préparation des MP3");
+        backdrop(tr(STR_MP3_PREP_TITLE));
         d2_rect(16, 56, 368, 150, PANEL); d2_rect(16, 56, 4, 150, ACCENT);
-        wrapped(32, 66, 340, FM, WHITE, "Vos fichiers MP3 sont préparés pour la radio. Cela prend un peu de temps, une seule fois par fichier.");
-        d2_text(32, 128, FS, GREY, "Fichier en cours :");
+        float y = wrapped(32, 66, 340, FM, WHITE, tr(STR_MP3_PREP_DESC1));
+        wrapped(32, y + 4, 340, FM, WHITE, tr(STR_MP3_PREP_DESC2));
+        d2_text(32, 128, FS, GREY, tr(STR_MP3_CURRENT));
         d2_text(32, 142, FM, GOLD, G.import_name);
-        d2_textc(200, 176, FS, GREY, "Appuyez sur B pour arrêter (vous pourrez reprendre).");
+        d2_textc(200, 176, FS, GREY, tr(STR_MP3_STOP_HINT));
         break;
+
     default:
         backdrop("Midnight Drive");
         break;
