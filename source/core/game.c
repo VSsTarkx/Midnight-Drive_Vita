@@ -1544,15 +1544,11 @@ static void render_bottom(void)
     p_mode2d();
     p_depth(false, false);
     d2_begin();
-    if (G.st == ST_TITLE) {
-        d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16));
-        if (logo_img >= 0) d2_img(logo_img, 40, 0, 240, 120, 0xFFFFFFFF);
-        else { d2_text_big(160, 40, FB, 1.0f, WHITE, "MIDNIGHT DRIVE"); d2_rect(60, 86, 200, 2, ACCENT); }
-        d2_textc(160, 118, FM, GREY, "12 circuits  ·  2 autoroutes  ·  10 voitures");
-        d2_textc(160, 138, FM, GREY, "Carrière  ·  Permis  ·  Radio  ·  Météo");
-        d2_rect(70, 170, 180, 34, RGB(190, 30, 40));
-        d2_textc(160, 178, FM, WHITE, "Touchez pour commencer");
+        if (G.st == ST_TITLE) {
+        d2_rect(70, 178, 180, 32, RGBA(190, 30, 40, 220));
+        d2_textc(160, 186, FM, WHITE, "Touchez pour commencer");
     } else if (G.st == ST_RACE) {
+
         hud_race_bottom(&G.race, &G.save);
     } else if (G.st == ST_IMPORT) {
         d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16));
