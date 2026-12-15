@@ -568,8 +568,8 @@ static void build_menu(void)
         const ChampDef *c = &champs[s->champ < 0 ? 0 : s->champ];
         G.title = c->name;
         snprintf(a, sizeof a, "Course %d/%d", s->champ_race + 1, c->n);
-        add(a, track_defs[c->tracks(s->champ_race % c->n)).name);
-        aadj("Météo", weather_name(s->weather & 1));
+        add(a, track_defs[c->tracks[s->champ_race % c->n]].name);
+        adj("Météo", weather_name(s->weather & 1));
         add("Aides à la conduite", "▶");
         add("Abandonner", G.confirm == 3 ? "Sûr ?" : "");
         add("Retour", NULL);
