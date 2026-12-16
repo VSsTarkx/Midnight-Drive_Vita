@@ -366,17 +366,6 @@ static void collide(Race *r)
             }
         }
 }
-    for (int i = 1; i < r->ncars; i++)
-        for (int j = i + 1; j < r->ncars; j++) {
-            Racer *a = &r->car[i], *b = &r->car[j];
-            float rs = rel_s(t, a->dist, b->dist), dl = a->lat - b->lat;
-            if (fabsf(rs) < 4.2f && fabsf(dl) < 1.9f) {
-                float push = (1.9f - fabsf(dl)) * 0.15f * (dl >= 0 ? 1 : -1);
-                a->lat += push; b->lat -= push;
-                if (fabsf(dl) < 1.2f) { Racer *back = rs < 0 ? a : b; back->speed *= 0.99f; }
-            }
-        }
-}
 
 static void spawn(Race *r, V3 p, uint32_t col, float size)
 {
