@@ -327,29 +327,45 @@ static void collide(Race *r)
         float vt = p->vx * g->t.x + p->vz * g->t.z, vn = p->vx * g->n.x + p->vz * g->n.z;
         if (ol < os * 0.9f) {
             float sg = dl >= 0 ? 1.0f : -1.0f;
-            a->lat += sg * ol * 0.55f;
-            p->pos.x -= g->n.x * sg * ol * 0.45f; p->pos.z -= g->n.z * sg * ol * 0.45f;
-            p->lat -= sg * ol * 0.45f;
-            if (vn * sg > 0) { p->vx -= g->n.x * vn * 0.9f; p->vz -= g->n.z * vn * 0.9f; }
-            if (fabsf(vn) > 1) r->shake = 0.15f;
+            float sep = ol * 0.35f;
+            a->lat += sg * sep;
+            a->lat_vel = sg * 1.2f;
+            p->pos.x -= g->n.x * sg * sep; p->pos.z -= g->n.z * sg * sep;
+            p->lat -= sg * sep;
+            if (vn * sg > 0) { p->vx -= g->n.x * vn * 0.65f; p->vz -= g->n.z * vn * 0.65f; }
+            if (fabsf(vn) > 2.5f) r->shake = 0.12f;
         } else if (rs > 0) {
             float diff = vt - a->speed;
             if (diff > 0) {
-                p->vx -= g->t.x * diff * 0.72f; p->vz -= g->t.z * diff * 0.72f;
-                a->speed += diff * 0.45f;
-                if (diff > 3) r->shake = 0.25f;
+                p->vx -= g->t.x * diff * 0.55f; p->vz -= g->t.z * diff * 0.55f;
+                a->speed += diff * 0.35f;
+                if (diff > 4.0f) r->shake = 0.20f;
             }
-            p->pos.x -= g->t.x * os * 0.6f; p->pos.z -= g->t.z * os * 0.6f;
-            a->dist += os * 0.4f;
+            float push = os * 0.35f;
+            p->pos.x -= g->t.x * push; p->pos.z -= g->t.z * push;
+            p->s = track_wrap(t, p->s - push);
+            me->dist -= push;
+            a->dist += os * 0.25f;
         } else {
             float diff = a->speed - vt;
             if (diff > 0) {
-                a->speed -= diff * 0.9f;
-                p->vx += g->t.x * diff * 0.3f; p->vz += g->t.z * diff * 0.3f;
+                a->speed -= diff * 0.65f;
+                p->vx += g->t.x * diff * 0.25f; p->vz += g->t.z * diff * 0.25f;
             }
-            a->dist -= os;
+            a->dist -= os * 0.5f;
         }
     }
+    for (int i = 1; i < r->ncars; i++)
+        for (int j = i + 1; j < r->ncars; j++) {
+            Racer *a = &r->car[i], *b = &r->car[j];
+            float rs = rel_s(t, a->dist, b->dist), dl = a->lat - b->lat;
+            if (fabsf(rs) < 4.2f && fabsf(dl) < 1.9f) {
+                float push = (1.9f - fabsf(dl)) * 0.08f * (dl >= 0 ? 1 : -1);
+                a->lat += push; b->lat -= push;
+                if (fabsf(dl) < 1.2f) { Racer *back = rs < 0 ? a : b; back->speed *= 0.995f; }
+            }
+        }
+}
     for (int i = 1; i < r->ncars; i++)
         for (int j = i + 1; j < r->ncars; j++) {
             Racer *a = &r->car[i], *b = &r->car[j];
