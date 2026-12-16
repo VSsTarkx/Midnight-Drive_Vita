@@ -16,7 +16,7 @@ jobs:
         run: |
           apt-get update && apt-get install -y python3-pil
           mkdir -p sce_sys/livearea/contents
-                    python3 -c '
+          python3 -c '
           from PIL import Image
 
           def save8(im, dst, size, keep_alpha=False):
@@ -24,7 +24,8 @@ jobs:
               if keep_alpha:
                   alpha = im.getchannel("A").point(lambda a: 255 if a > 128 else 0)
                   rgb = im.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=255)
-                  rgb.putpalette(rgb.getpalette()[:255*3] +)
+                  pal = list(rgb.getpalette()[:255*3]) + list((0, 0, 0))
+                  rgb.putpalette(pal)
                   px = rgb.load()
                   apx = alpha.load()
                   for y in range(size[1]):
@@ -57,7 +58,7 @@ jobs:
           save8(Image.open("assets/boot.png"), "sce_sys/pic0.png", (960, 544))
           save8(Image.open("assets/bg.png"), "sce_sys/livearea/contents/bg.png", (840, 500))
           '
-
+          cat << 'EOF' > sce_sys/livearea/contents/template.xml
           <?xml version="1.0" encoding="utf-8"?>
           <livearea style="a1" format-ver="01.00" content-rev="1">
             <livearea-background>
