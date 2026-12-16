@@ -408,17 +408,18 @@ d2_rect(x, 177, 50, 28, on ? RGB(30, 110, 70) : RGB(45, 48, 62));
 d2_rect(x, 202, 50, 3, on ? GREEN : RGB(85, 88, 105));
 d2_textc(x + 25, 183, FS, on ? WHITE : GREY, aid_label(i));
 }
-const char *btn[3] = { tr(STR_BTN_CAM), tr(STR_BTN_RESET), tr(STR_BTN_PAUSE) };
-static const float bx[4] = { 4, 90, 216, 316 };
-for (int i = 0; i < 3; i++) {
-d2_rect(bx[i], 210, bx[i + 1] - bx[i] - 3, 27, RGB(38, 50, 90));
-d2_textc((bx[i] + bx[i + 1] - 3) / 2, 216, FS, WHITE, btn[i]);
+    const char *btn[2] = { tr(STR_BTN_CAM), tr(STR_BTN_PAUSE) };
+    static const float bx[3] = { 4, 161, 316 };
+    for (int i = 0; i < 2; i++) {
+        d2_rect(bx[i], 210, bx[i + 1] - bx[i] - 3, 27, RGB(38, 50, 90));
+        d2_textc((bx[i] + bx[i + 1] - 3) / 2, 216, FS, WHITE, btn[i]);
+    }
 }
-}
+
 int hud_touch(int tx, int ty)
 {
-if (ty >= 176 && ty < 207) { int i = (int)((tx - 4) / 52.4f); if (i >= 0 && i < 6) return 1 + i; }
-if (ty >= 209) return tx < 88 ? 7 : tx < 214 ? 8 : 9;
-if (ty >= 146 && ty < 172 && tx >= 205) return tx < 242 ? 10 : tx < 278 ? 11 : 12;
-return 0;
+    if (ty >= 176 && ty < 207) { int i = (int)((tx - 4) / 52.4f); if (i >= 0 && i < 6) return 1 + i; }
+    if (ty >= 209) return tx < 160 ? 7 : 9;
+    if (ty >= 146 && ty < 172 && tx >= 205) return tx < 242 ? 10 : tx < 278 ? 11 : 12;
+    return 0;
 }
