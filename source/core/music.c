@@ -958,6 +958,7 @@ int music_import_step(int *done, int *total, char *name, int namesz)
 }
 
 /* ================================================================= lecture */
+/* ================================================================= lecture */
 static const char *const radio_prefix[4] = { "", "banjo", "rock", "techno" };
 static const char *const radio_names[4][3] = {
     { "", "", "" },
@@ -965,6 +966,14 @@ static const char *const radio_names[4][3] = {
     { "Come Back, Darling", "Beyond the Border", "Hass, du kannst mich nicht" },
     { "Peak-Drive", "Shivers", "Davinci Instrumental Jumpstyle 180 BPM" },
 };
+
+static const char *const hct_files[20] = {
+    "m1e27b1f9.gtm", "m4ccc8eda.gtm", "m8c961cbd.gtm", "m70d1e0ed.gtm", "m76d10483.gtm",
+    "m90c4a2ae.gtm", "m657d5250.gtm", "m3130ca6f.gtm", "m6276d071.gtm", "m89189ae8.gtm",
+    "m90060497.gtm", "mab101e87.gtm", "mad51e3ca.gtm", "mb5780e44.gtm", "mbd214d48.gtm",
+    "mc349a81b.gtm", "mcb055ec1.gtm", "md52a52c7.gtm", "mdd18468b.gtm", "mdda5c510.gtm"
+};
+#define NHCT ((int)(sizeof hct_files / sizeof *hct_files))
 
 static struct {
     int track, idx;
@@ -984,7 +993,7 @@ static int synth_ready;
 static void gtm_close(void) { if (P.gf) { fclose(P.gf); P.gf = NULL; } P.dec_n = P.dec_pos = 0; }
 
 /* ouvre un fichier .gtm ; renvoie 0 s'il est absent ou invalide */
-static int gtm_open(const char *path)
+static int gtm_open(const char *path, char *out_title, int tsz)
 {
     gtm_close();
     P.gf = fopen(path, "rb");
@@ -994,22 +1003,34 @@ static int gtm_open(const char *path)
     P.blocks_left = h.blocks;
     P.frames_left = (long)h.frames;
     P.rate = h.rate >= 8000 && h.rate <= 48000 ? (int)h.rate : RATE;
+    if (out_title && tsz > 0) {
+        h.title[GTM_TITLE - 1] = 0;
+        snprintf(out_title, (size_t)tsz, "%s", h.title);
+    }
     return 1;
 }
 
 static int open_current(void)
 {
     char path[400];
-    int tries = P.track == MUS_RADIO ? (ntrk > 0 ? ntrk : 0) : 3;
+    int tries = P.track == MUS_RADIO ? (ntrk > 0 ? ntrk : 0) : (P.track == 4 ? NHCT : 3);
     for (int k = 0; k < tries; k++) {
         if (P.track == MUS_RADIO) {
             P.idx = ((P.idx % ntrk) + ntrk) % ntrk;
             snprintf(path, sizeof path, "%s%s", mdir, trk[P.idx].file);
-            if (gtm_open(path)) { snprintf(P.title, sizeof P.title, "%s", trk[P.idx].title); return 1; }
+            if (gtm_open(path, NULL, 0)) { snprintf(P.title, sizeof P.title, "%s", trk[P.idx].title); return 1; }
+        } else if (P.track == 4) {
+            P.idx = ((P.idx % NHCT) + NHCT) % NHCT;
+            snprintf(path, sizeof path, "%sradio/%s", p_data_dir(), hct_files[P.idx]);
+            char gtitle[GTM_TITLE] = "";
+            if (gtm_open(path, gtitle, sizeof gtitle)) {
+                snprintf(P.title, sizeof P.title, "%s", gtitle[0] ? gtitle : hct_files[P.idx]);
+                return 1;
+            }
         } else {
             P.idx = ((P.idx % 3) + 3) % 3;
             snprintf(path, sizeof path, "%sradio/%s%d.gtm", p_data_dir(), radio_prefix[P.track], P.idx + 1);
-            if (gtm_open(path)) { snprintf(P.title, sizeof P.title, "%s", radio_names[P.track][P.idx]); return 1; }
+            if (gtm_open(path, NULL, 0)) { snprintf(P.title, sizeof P.title, "%s", radio_names[P.track][P.idx]); return 1; }
         }
         P.idx++;
     }
@@ -1060,8 +1081,10 @@ void music_play(int track)
     if (!synth_ready) music_init();
     P.track = track;
     P.order = P.order * 1664525u + 1013904223u;
-    P.idx = track == MUS_MENU ? 0 : (int)((P.order >> 16) % 3u);       /* on ne commence pas toujours par le même morceau */
-    if (track == MUS_RADIO) P.idx = ntrk > 0 ? (int)((P.order >> 16) % (unsigned)ntrk) : 0;
+    if (track == MUS_MENU) P.idx = 0;
+    else if (track == 4) P.idx = (int)((P.order >> 16) % (unsigned)NHCT);
+    else if (track == MUS_RADIO) P.idx = ntrk > 0 ? (int)((P.order >> 16) % (unsigned)ntrk) : 0;
+    else P.idx = (int)((P.order >> 16) % 3u);
     p_stream_volume(P.vol);
     start_track_content();
 }
@@ -1077,7 +1100,7 @@ int music_current(void) { return P.track; }
 
 const char *music_title(int track)
 {
-    static const char *t[MUS_RADIO + 1] = { "Thème du menu", "Radio Banjo", "Radio Rock", "Radio Techno", "Mes MP3" };
+    static const char *t[MUS_RADIO + 1] = { "Thème du menu", "Radio Banjo", "Radio Rock", "Radio Techno", "HCT", "Mes MP3" };
     return track >= 0 && track <= MUS_RADIO ? t[track] : "";
 }
 
