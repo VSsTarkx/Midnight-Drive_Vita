@@ -48,18 +48,20 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_TOP_RIGHT) return;
     if (screen == SCR_BOTTOM && !pip_bottom) return;
 
-        if (screen == SCR_BOTTOM) {
-        int st = game_get_state();
-        if (st == 0 || st == 1) {
-            /* Tela inicial e menu principal: centralizada abaixo do logo */
-            glViewport(260, 4, 440, 220);
-        } else if (st == 3 || st == 5 || st == 6 || st == 7) {
-            /* Seleção de veículo / garagem: canto inferior direito */
-            glViewport(640, 12, 308, 220);
-        } else {
-            /* Corrida e demais telas: canto inferior esquerdo */
-            glViewport(12, 12, 288, 216);
-        }
+            if (screen == SCR_BOTTOM) {
+         int st = game_get_state();
+         if (st == 0 || st == 1) {
+             /* Tela inicial e menu principal: centralizada abaixo do logo */
+             glViewport(260, 4, 440, 220);
+         } else if (st == 2 || st == 3 || st == 5 || st == 6 || st == 7) {
+             /* Seleção de pista, veículo, garagem e controles: canto inferior direito */
+             glViewport(640, 12, 308, 220);
+         } else {
+             /* Corrida e demais telas: canto inferior esquerdo */
+             glViewport(12, 12, 288, 216);
+         }
+     }
+
     } else {
         glViewport(0, 0, VITA_W, VITA_H);
     }
