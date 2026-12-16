@@ -60,8 +60,6 @@ void p_target(int screen, uint32_t clear) {
              /* Corrida e demais telas: canto inferior esquerdo */
              glViewport(12, 12, 288, 216);
          }
-     }
-
     } else {
         glViewport(0, 0, VITA_W, VITA_H);
     }
