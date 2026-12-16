@@ -14,15 +14,18 @@ jobs:
 
       - name: Configure and Build
         run: |
+          apt-get update && apt-get install -y python3-pil
           mkdir -p sce_sys/livearea/contents
-          python3 -c "import zlib, struct
-          def mk(p,w,h):
-              raw=b''.join(b'\x00'+b'\x00'*w for _ in range(h))
-              chk=lambda t,d: struct.pack('!I',len(d))+t+d+struct.pack('!I',zlib.crc32(t+d)&0xffffffff)
-              open(p,'wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('!IIBBBBB',w,h,8,3,0,0,0))+chk(b'PLTE',b'\x15\x18\x28')+chk(b'IDAT',zlib.compress(raw))+chk(b'IEND',b''))
-          mk('sce_sys/icon0.png',128,128)
-          mk('sce_sys/livearea/contents/bg.png',840,500)
-          mk('sce_sys/livearea/contents/startup.png',280,158)"
+          python3 -c '
+          from PIL import Image
+          def save8(src, dst, size):
+              im = Image.open(src).convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+              im.convert("P", palette=Image.Palette.ADAPTIVE, colors=256).save(dst, format="PNG")
+          save8("assets/logo.png", "sce_sys/icon0.png", (128, 128))
+          save8("assets/logo.png", "sce_sys/livearea/contents/startup.png", (280, 158))
+          save8("assets/boot.png", "sce_sys/pic0.png", (960, 544))
+          save8("assets/bg.png", "sce_sys/livearea/contents/bg.png", (840, 500))
+          '
           cat << 'EOF' > sce_sys/livearea/contents/template.xml
           <?xml version="1.0" encoding="utf-8"?>
           <livearea style="a1" format-ver="01.00" content-rev="1">
@@ -38,11 +41,8 @@ jobs:
           cmake ..
           make -j$(nproc)
 
-
-
       - name: Upload VPK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MidnightDrive-Vita-VPK
           path: build/MidnightDrive.vpk
-        
