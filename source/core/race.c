@@ -299,10 +299,12 @@ static void ai_step(Race *r, int i, float dt)
     if (r->started && r->time >= c->delay) {
         ai_accelerate(&c->spec, &c->speed, target, diff_grip[d], power, dt);
         float rate = 1.2f + c->speed * 0.075f;
-        float nl = c->lat + clampf((want - c->lat) * 2.2f, -rate, rate) * dt;
-        nl = clampf(nl, -(g->w - 0.9f), g->w - 0.9f);
-        c->lat_vel = (nl - c->lat) / dt;
+        float desired_vel = clampf((want - c->lat) * 2.2f, -rate, rate);
+        c->lat_vel += (desired_vel - c->lat_vel) * clampf(dt * 8.0f, 0.0f, 1.0f);
+        float nl = clampf(c->lat + c->lat_vel * dt, -(g->w - 0.9f), g->w - 0.9f);
         c->lat = nl;
+
+
         c->dist += c->speed * dt;
     }
     c->wheel_angle = fmodf(c->wheel_angle + c->speed * dt / 0.33f, 2 * PI_F);
@@ -1048,7 +1050,7 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     track_draw_sky(t, 120 + tanf(pitch) * focal);
     d2_flush();
 
-    p_mode3d(r->fov, 1.0f, 750.0f, eye_off);
+    p_mode3d(r->fov, 1.5f, 750.0f, eye_off); 
     Mat34 view = m_lookat(r->eye, r->target);
     track_draw(t, &view, r->eye, dir);
     if (r->set.mode == RM_LICENCE) draw_zone(r, &view);
