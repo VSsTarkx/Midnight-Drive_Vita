@@ -180,6 +180,13 @@ enum {
     STR_CAR_ENTERED,
     STR_RACE_NUM,
     STR_ABANDON,
+    STR_YOU_CAPS,
+    STR_NEXT_RACE,
+    STR_CAR_ENTERED,
+    STR_RACE_NUM,
+    STR_ABANDON,
+    STR_SURE_Q,
+
 
     STR_COUNT
 };
