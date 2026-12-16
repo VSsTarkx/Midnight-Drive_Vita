@@ -4,7 +4,7 @@
 
 /* pistes : 0 = thème du menu (hors radio) ; 1..MUS_RADIO = stations de la radio de l'autoroute */
 enum { MUS_NONE = -1, MUS_MENU = 0, MUS_RADIO_FIRST = 1 };
-#define MUS_RADIO 4   /* 1 Radio Banjo, 2 Radio Rock, 3 Radio Techno, 4 Mes MP3 */
+#define MUS_RADIO 5   /* 1 Radio Banjo, 2 Radio Rock, 3 Radio Techno, 4 HCT, 5 Mes MP3 */
 
 void music_init(void);                  /* au démarrage : crée le dossier musique si besoin, repère les morceaux importés */
 void music_update(void);                /* à chaque image : remplit le flux (borné dans le temps) */
