@@ -18,8 +18,8 @@
 #include "core/game.c"
 #include "core/font_data.h"
 
-#define FBO_W 720
-#define FBO_H 408
+#define VITA_W 960
+#define VITA_H 544
 
 struct Mesh {
     Vertex *v;
