@@ -17,14 +17,35 @@ jobs:
           apt-get update && apt-get install -y python3-pil
           mkdir -p sce_sys/livearea/contents
           python3 -c '
-          from PIL import Image
-          def save8(src, dst, size):
-              im = Image.open(src).convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+          from PIL import Image, ImageChops
+
+          def save8(im, dst, size):
+              im = im.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
               im.convert("P", palette=Image.Palette.ADAPTIVE, colors=256).save(dst, format="PNG")
-          save8("assets/logo.png", "sce_sys/icon0.png", (128, 128))
-          save8("assets/logo.png", "sce_sys/livearea/contents/startup.png", (280, 158))
-          save8("assets/boot.png", "sce_sys/pic0.png", (960, 544))
-          save8("assets/bg.png", "sce_sys/livearea/contents/bg.png", (840, 500))
+
+          def crop_logo(src, pad_ratio=0.06, square=False):
+              im = Image.open(src).convert("RGB")
+              bg = Image.new("RGB", im.size, (255, 255, 255))
+              diff = ImageChops.difference(im, bg).convert("L")
+              diff = diff.point(lambda p: 255 if p > 18 else 0)
+              bbox = diff.getbbox()
+              if bbox:
+                  im = im.crop(bbox)
+              w, h = im.size
+              if square:
+                  side = int(max(w, h) * (1.0 + pad_ratio * 2))
+                  canvas = Image.new("RGB", (side, side), (255, 255, 255))
+                  canvas.paste(im, ((side - w) // 2, (side - h) // 2))
+                  return canvas
+              pw, ph = int(w * pad_ratio), int(h * pad_ratio)
+              canvas = Image.new("RGB", (w + pw * 2, h + ph * 2), (255, 255, 255))
+              canvas.paste(im, (pw, ph))
+              return canvas
+
+          save8(crop_logo("assets/logo.png", pad_ratio=0.06, square=True), "sce_sys/icon0.png", (128, 128))
+          save8(crop_logo("assets/logo.png", pad_ratio=0.05, square=False), "sce_sys/livearea/contents/startup.png", (280, 158))
+          save8(Image.open("assets/boot.png"), "sce_sys/pic0.png", (960, 544))
+          save8(Image.open("assets/bg.png"), "sce_sys/livearea/contents/bg.png", (840, 500))
           '
           cat << 'EOF' > sce_sys/livearea/contents/template.xml
           <?xml version="1.0" encoding="utf-8"?>
