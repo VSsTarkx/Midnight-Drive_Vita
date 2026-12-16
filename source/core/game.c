@@ -1017,7 +1017,7 @@ static void update_race(const Input *in, float dt)
     if ((in->down & K_START) || touch == 9) { beep_ok(); G.cursor[ST_PAUSE] = 0; go(ST_PAUSE); p_audio_engine(0, 0, 0); p_audio_skid(0); return; }
     if (touch >= 1 && touch <= 6) { toggle_aid(touch - 1); beep_move(); }
     {
-    int dir = ((in->down & (K_UP | K_CRIGHT)) || touch == 11) ? 1 : ((in->down & K_CLEFT) || touch == 10) ? -1 : 0;
+    int dir = ((in->down & K_CRIGHT) || touch == 11) ? 1 : ((in->down & K_CLEFT) || touch == 10) ? -1 : 0;
     if (dir) { G.save.radio = (uint8_t)music_radio_next(G.save.radio, dir); toast(radio_label(G.save.radio)); beep_move(); }
     if (touch == 12 && G.save.radio > 0) { music_skip(); beep_move(); }
     radio_fill();
