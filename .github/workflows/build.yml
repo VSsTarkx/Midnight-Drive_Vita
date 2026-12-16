@@ -16,38 +16,48 @@ jobs:
         run: |
           apt-get update && apt-get install -y python3-pil
           mkdir -p sce_sys/livearea/contents
-          python3 -c '
-          from PIL import Image, ImageChops
+                    python3 -c '
+          from PIL import Image
 
-          def save8(im, dst, size):
+          def save8(im, dst, size, keep_alpha=False):
               im = im.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
-              im.convert("P", palette=Image.Palette.ADAPTIVE, colors=256).save(dst, format="PNG")
+              if keep_alpha:
+                  alpha = im.getchannel("A").point(lambda a: 255 if a > 128 else 0)
+                  rgb = im.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=255)
+                  rgb.putpalette(rgb.getpalette()[:255*3] +)
+                  px = rgb.load()
+                  apx = alpha.load()
+                  for y in range(size[1]):
+                      for x in range(size[0]):
+                          if apx[x, y] == 0:
+                              px[x, y] = 255
+                  rgb.save(dst, format="PNG", transparency=255)
+              else:
+                  im.convert("P", palette=Image.Palette.ADAPTIVE, colors=256).save(dst, format="PNG")
 
-          def crop_logo(src, pad_ratio=0.06, square=False):
-              im = Image.open(src).convert("RGB")
-              bg = Image.new("RGB", im.size, (255, 255, 255))
-              diff = ImageChops.difference(im, bg).convert("L")
-              diff = diff.point(lambda p: 255 if p > 18 else 0)
-              bbox = diff.getbbox()
+          def crop_logo(src, pad_ratio=0.04, square=False, bg_color=(0, 0, 0, 255)):
+              im = Image.open(src).convert("RGBA")
+              alpha = im.getchannel("A")
+              bbox = alpha.point(lambda a: 255 if a > 20 else 0).getbbox()
               if bbox:
                   im = im.crop(bbox)
               w, h = im.size
               if square:
                   side = int(max(w, h) * (1.0 + pad_ratio * 2))
-                  canvas = Image.new("RGB", (side, side), (255, 255, 255))
-                  canvas.paste(im, ((side - w) // 2, (side - h) // 2))
+                  canvas = Image.new("RGBA", (side, side), bg_color)
+                  canvas.paste(im, ((side - w) // 2, (side - h) // 2), im)
                   return canvas
               pw, ph = int(w * pad_ratio), int(h * pad_ratio)
-              canvas = Image.new("RGB", (w + pw * 2, h + ph * 2), (255, 255, 255))
-              canvas.paste(im, (pw, ph))
+              canvas = Image.new("RGBA", (w + pw * 2, h + ph * 2), (0, 0, 0, 0))
+              canvas.paste(im, (pw, ph), im)
               return canvas
 
-          save8(crop_logo("assets/logo.png", pad_ratio=0.06, square=True), "sce_sys/icon0.png", (128, 128))
-          save8(crop_logo("assets/logo.png", pad_ratio=0.05, square=False), "sce_sys/livearea/contents/startup.png", (280, 158))
+          save8(crop_logo("assets/logo.png", pad_ratio=0.03, square=True, bg_color=(0, 0, 0, 255)), "sce_sys/icon0.png", (128, 128), keep_alpha=False)
+          save8(crop_logo("assets/logo.png", pad_ratio=0.04, square=False), "sce_sys/livearea/contents/startup.png", (280, 158), keep_alpha=True)
           save8(Image.open("assets/boot.png"), "sce_sys/pic0.png", (960, 544))
           save8(Image.open("assets/bg.png"), "sce_sys/livearea/contents/bg.png", (840, 500))
           '
-          cat << 'EOF' > sce_sys/livearea/contents/template.xml
+
           <?xml version="1.0" encoding="utf-8"?>
           <livearea style="a1" format-ver="01.00" content-rev="1">
             <livearea-background>
