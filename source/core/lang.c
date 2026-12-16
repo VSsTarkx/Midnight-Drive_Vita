@@ -283,6 +283,13 @@ static const char *TABLE[STR_COUNT][LANG_COUNT] = {
     [STR_CAR_ENTERED]       = { "Voiture engagee",  "Carro inscrito",   "Entered car",      "Coche inscrito" },
     [STR_RACE_NUM]          = { "Course",           "Corrida",          "Race",             "Carrera" },
     [STR_ABANDON]           = { "Abandonner",       "Abandonar",        "Quit",             "Abandonar" },
+    [STR_YOU_CAPS]          = { "VOUS",             "VOCE",             "YOU",              "TU" },
+    [STR_NEXT_RACE]         = { "Prochaine course", "Proxima corrida",  "Next race",        "Proxima carrera" },
+    [STR_CAR_ENTERED]       = { "Voiture engagee",  "Carro inscrito",   "Entered car",      "Coche inscrito" },
+    [STR_RACE_NUM]          = { "Course",           "Corrida",          "Race",             "Carrera" },
+    [STR_ABANDON]           = { "Abandonner",       "Abandonar",        "Quit",             "Abandonar" },
+    [STR_SURE_Q]            = { "Sur ?",            "Certeza?",         "Sure?",            "Seguro?" },
+
 
 
 };
