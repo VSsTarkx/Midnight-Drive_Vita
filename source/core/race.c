@@ -1059,7 +1059,7 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     track_draw_sky(t, 120 + tanf(pitch) * focal);
     d2_flush();
 
-    p_mode3d(r->fov, 0.35f, 900.0f, eye_off);
+    p_mode3d(r->fov, 1.0f, 750.0f, eye_off);
     Mat34 view = m_lookat(r->eye, r->target);
     track_draw(t, &view, r->eye, dir);
     if (r->set.mode == RM_LICENCE) draw_zone(r, &view);
