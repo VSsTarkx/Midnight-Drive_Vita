@@ -419,16 +419,23 @@ if (pad.buttons & SCE_CTRL_UP)       held |= K_UP;
 if (pad.buttons & SCE_CTRL_DOWN)     held |= K_DOWN;
 if (pad.buttons & SCE_CTRL_LEFT)     held |= K_LEFT;
 if (pad.buttons & SCE_CTRL_RIGHT)    held |= K_RIGHT;
+
+/* Analógico esquerdo: navega nos menus e vira o carro na corrida */
+if (pad.lx < 85)  held |= K_LEFT;
+if (pad.lx > 170) held |= K_RIGHT;
+if (pad.ly < 85)  held |= K_UP;
+if (pad.ly > 170) held |= K_DOWN;
+
 static int trava_radio = 0;
 if (pad.rx < 60 && !trava_radio) { held |= K_CLEFT; trava_radio = 1; }
 else if (pad.rx > 195 && !trava_radio) { held |= K_CRIGHT; trava_radio = 1; }
 else if (pad.rx >= 90 && pad.rx <= 165) { trava_radio = 0; }
 
-      Input in;
-      memset(&in, 0, sizeof(in));
-      in.held = held;
-      in.down = held & ~prev_held;
-      prev_held = held;
+        Input in;
+        memset(&in, 0, sizeof(in));
+        in.held = held;
+        in.down = held & ~prev_held;
+        prev_held = held;
 
         SceTouchData touch;
         memset(&touch, 0, sizeof(touch));
@@ -445,11 +452,11 @@ else if (pad.rx >= 90 && pad.rx <= 165) { trava_radio = 0; }
         SceRtcTick now;
         sceRtcGetCurrentTick(&now);
         float dt = (now.tick - last_tick.tick) / 1000000.0f;
-        last_tick = now;
+    last_tick = now;
         if (dt <= 0.0f || dt > 0.1f) dt = 1.0f / 60.0f;
 
-        game_update(&in, dt);
-        game_render(0.0f);
+    game_update(&in, dt);
+    game_render(0.0f);
     }
 
     audio_running = false;
