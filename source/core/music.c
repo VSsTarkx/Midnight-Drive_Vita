@@ -975,6 +975,13 @@ static const char *const hct_files[20] = {
 };
 #define NHCT ((int)(sizeof hct_files / sizeof *hct_files))
 
+static const char *const retromix_files[15] = {
+    "m1a1074ff.gtm", "m3f4330b4.gtm", "m4c33c8b1.gtm", "m4e5f01f3.gtm", "m9aef80f7.gtm",
+    "m9ba3bcde.gtm", "m39b10b3b.gtm", "m64e9f7bd.gtm", "m436e563a.gtm", "m485fd14c.gtm",
+    "m4571ec47.gtm", "mcf15295a.gtm", "md3d80a37.gtm", "md5cc20af.gtm", "me18c733c.gtm"
+};
+#define NRETROMIX ((int)(sizeof retromix_files / sizeof *retromix_files))
+
 static struct {
     int track, idx;
     float vol;
@@ -1013,7 +1020,7 @@ static int gtm_open(const char *path, char *out_title, int tsz)
 static int open_current(void)
 {
     char path[400];
-    int tries = P.track == MUS_RADIO ? (ntrk > 0 ? ntrk : 0) : (P.track == 4 ? NHCT : 3);
+    int tries = P.track == MUS_RADIO ? (ntrk > 0 ? ntrk : 0) : (P.track == 4 ? NHCT : (P.track == 5 ? NRETROMIX : 3));
     for (int k = 0; k < tries; k++) {
         if (P.track == MUS_RADIO) {
             P.idx = ((P.idx % ntrk) + ntrk) % ntrk;
@@ -1025,6 +1032,14 @@ static int open_current(void)
             char gtitle[GTM_TITLE] = "";
             if (gtm_open(path, gtitle, sizeof gtitle)) {
                 snprintf(P.title, sizeof P.title, "%s", gtitle[0] ? gtitle : hct_files[P.idx]);
+                return 1;
+            }
+        } else if (P.track == 5) {
+            P.idx = ((P.idx % NRETROMIX) + NRETROMIX) % NRETROMIX;
+            snprintf(path, sizeof path, "%sradio/RETRO MIX 16 BIT/%s", p_data_dir(), retromix_files[P.idx]);
+            char gtitle[GTM_TITLE] = "";
+            if (gtm_open(path, gtitle, sizeof gtitle)) {
+                snprintf(P.title, sizeof P.title, "%s", gtitle[0] ? gtitle : retromix_files[P.idx]);
                 return 1;
             }
         } else {
@@ -1083,6 +1098,7 @@ void music_play(int track)
     P.order = P.order * 1664525u + 1013904223u;
     if (track == MUS_MENU) P.idx = 0;
     else if (track == 4) P.idx = (int)((P.order >> 16) % (unsigned)NHCT);
+    else if (track == 5) P.idx = (int)((P.order >> 16) % (unsigned)NRETROMIX);
     else if (track == MUS_RADIO) P.idx = ntrk > 0 ? (int)((P.order >> 16) % (unsigned)ntrk) : 0;
     else P.idx = (int)((P.order >> 16) % 3u);
     p_stream_volume(P.vol);
@@ -1100,7 +1116,7 @@ int music_current(void) { return P.track; }
 
 const char *music_title(int track)
 {
-    static const char *t[MUS_RADIO + 1] = { "Thème du menu", "Radio Banjo", "Radio Rock", "Radio Techno", "HCT", "Mes MP3" };
+    static const char *t[MUS_RADIO + 1] = { "Tema do menu", "Radio Banjo", "Radio Rock", "Radio Techno", "HCT", "Retromix 16 bit", "Meus MP3" };
     return track >= 0 && track <= MUS_RADIO ? t[track] : "";
 }
 
