@@ -383,8 +383,8 @@ static void build_road(Builder *b, Track *t, int i)
     strip(b, t, i, -w0, w0, -w1, w1, 0.0f, road);
     uint32_t paint = night ? RGB(160, 165, 190) : RGB(228, 228, 225);
     for (int side = -1; side <= 1; side += 2)
-        strip(b, t, i, side * (w0 - 0.45f), side * (w0 - 0.2f), side * (w1 - 0.45f), side * (w1 - 0.2f), 0.012f, paint);
-    if (i % 4 < 2) strip(b, t, i, -0.09f, 0.09f, -0.09f, 0.09f, 0.012f, col_mix(paint, road, 0.35f));
+        strip(b, t, i, side * (w0 - 0.45f), side * (w0 - 0.2f), side * (w1 - 0.45f), side * (w1 - 0.2f), 0.030f, paint);
+    if (i % 4 < 2) strip(b, t, i, -0.09f, 0.09f, -0.09f, 0.09f, 0.030f, col_mix(paint, road, 0.35f));
     /* traces de gomme dans les virages */
     if (corner && i % 2 == 0) strip(b, t, i, g->line - 1.0f, g->line - 0.65f, h->line - 1.0f, h->line - 0.65f, 0.008f, col_scale(road, 0.78f));
     if (corner && i % 2 == 0) strip(b, t, i, g->line + 0.65f, g->line + 1.0f, h->line + 0.65f, h->line + 1.0f, 0.008f, col_scale(road, 0.78f));
