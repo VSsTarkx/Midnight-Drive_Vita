@@ -175,7 +175,7 @@ static void perform_load(void)
 static void player_entrant(Entrant *e, int model, int paint, const uint8_t *up)
 {
     memset(e, 0, sizeof *e);
-    e->model = model; e->paint = paint; e->name = "Vous";
+    e->model = model; e->paint = paint; e->name = "Voce";
     if (up) memcpy(e->up, up, UP_COUNT);
 }
 
@@ -230,7 +230,7 @@ static void start_champ_race(void)
     if (id < 0) return;
     const ChampDef *c = &champs[id];
     int car = G.save.champ_car;
-    if (owned_pp(car) > c->pp_max) { beep_no(); toast("Voiture trop puissante : démontez des pièces"); return; }
+    if (owned_pp(car) > c->pp_max) { beep_no(); toast("Carro muito potente : remova pecas"); return; }
     RaceSetup *s = &G.setup;
     memset(s, 0, sizeof *s);
     s->mode = RM_CHAMP;
@@ -397,7 +397,7 @@ static Item *add(const char *label, const char *value)
 
 static void adj(const char *label, const char *value) { add(label, value)->adjust = 1; }
 
-static const char *trophy_name(int t) { return t == 1 ? "Or ★" : t == 2 ? "Argent ★" : "Bronze ★"; }
+static const char *trophy_name(int t) { return t == 1 ? "Ouro *" : t == 2 ? "Prata *" : "Bronze *"; }
 
 static void build_menu(void)
 {
@@ -417,7 +417,7 @@ static void build_menu(void)
         G.hint = tr(STR_CONFIRM);
         break;
     case ST_TRACKSEL:
-        G.title = G.mode == RM_TIME ? "Contre-la-montre : circuit" : G.mode == RM_HIGHWAY ? "Autoroute infinie : route" : "Course rapide : circuit";
+        G.title = G.mode == RM_TIME ? "Contra o tempo : pista" : G.mode == RM_HIGHWAY ? "Autoestrada infinita : rota" : "Corrida rapida : pista";
         G.preview = 1;
         {
             int ids[NTRACKS], nt = track_ids(ids);
@@ -431,44 +431,44 @@ static void build_menu(void)
         }
         break;
     case ST_CARSEL:
-        G.title = "Choisir une voiture";
+        G.title = "Escolher um carro";
         G.preview = 1;
-        G.hint = "◀▶ couleur/livrée";
+        G.hint = "<> cor/pintura";
         for (int i = 0; i < NCARS; i++) {
             snprintf(b, sizeof b, "PP %d", car_base_pp(i));
             add(car_models[i].name, b);
         }
         break;
     case ST_SETUP:
-        G.title = G.mode == RM_TIME ? "Contre-la-montre" : G.mode == RM_HIGHWAY ? "Autoroute infinie" : "Réglages de la course";
+        G.title = G.mode == RM_TIME ? "Contra o tempo" : G.mode == RM_HIGHWAY ? "Autoestrada infinita" : "Ajustes da corrida";
         {
             int ids[MAX_ITEMS], ni = setup_items(ids);
             for (int k = 0; k < ni; k++) {
                 switch (ids[k]) {
-                case SI_GHOST: adj("Voiture fantôme", yesno(s->ghost)); break;
-                case SI_LAPS: snprintf(b, sizeof b, "%d", s->laps); adj("Nombre de tours", b); break;
-                case SI_OPP: snprintf(b, sizeof b, "%d", s->opponents); adj("Adversaires", b); break;
-                case SI_DIFF: adj("Difficulté", diff_name(s->difficulty & 3)); break;
-                case SI_WEATHER: adj("Météo", weather_name(s->weather & 1)); break;
+                case SI_GHOST: adj("Carro fantasma", yesno(s->ghost)); break;
+                case SI_LAPS: snprintf(b, sizeof b, "%d", s->laps); adj("Numero de voltas", b); break;
+                case SI_OPP: snprintf(b, sizeof b, "%d", s->opponents); adj("Adversarios", b); break;
+                case SI_DIFF: adj("Dificuldade", diff_name(s->difficulty & 3)); break;
+                case SI_WEATHER: adj("Clima", weather_name(s->weather & 1)); break;
                 case SI_RADIO: adj("Radio", radio_label(s->radio)); break;
-                case SI_IMPORT: snprintf(b, sizeof b, "%d fichier%s", music_import_pending(), music_import_pending() > 1 ? "s" : ""); add("Convertir mes MP3", b); break;
-                case SI_AIDS: add("Aides à la conduite", "▶"); break;
-                default: add("DÉPART !", NULL); break;
+                case SI_IMPORT: snprintf(b, sizeof b, "%d arquivo%s", music_import_pending(), music_import_pending() > 1 ? "s" : ""); add("Converter meus MP3", b); break;
+                case SI_AIDS: add("Ajudas de direcao", ">"); break;
+                default: add("LARGADA !", NULL); break;
                 }
             }
         }
         break;
     case ST_AIDS:
-        G.title = "Aides à la conduite";
-        adj("ABS (anti-blocage)", yesno(s->aids.abs));
-        adj("Antipatinage (TCS)", yesno(s->aids.tcs));
-        adj("Stabilité (ESP)", yesno(s->aids.esp));
-        adj("Trajectoire idéale", yesno(s->aids.line));
-        adj("Aide au freinage", yesno(s->aids.brake_aid));
-        adj("Aide à la direction", yesno(s->aids.steer_aid));
-        adj("Boîte de vitesses", s->aids.auto_gear ? "Auto" : "Manuelle");
-        add("Préréglage débutant", "tout");
-        add("Préréglage expert", "rien");
+        G.title = "Ajudas de direcao";
+        adj("ABS (antibloqueio)", yesno(s->aids.abs));
+        adj("Controle de tracao (TCS)", yesno(s->aids.tcs));
+        adj("Estabilidade (ESP)", yesno(s->aids.esp));
+        adj("Linha ideal", yesno(s->aids.line));
+        adj("Ajuda de freio", yesno(s->aids.brake_aid));
+        adj("Ajuda de direcao", yesno(s->aids.steer_aid));
+        adj("Cambio", s->aids.auto_gear ? "Auto" : "Manual");
+        add("Predefinicao iniciante", "tudo");
+        add("Predefinicao experiente", "nada");
         break;
         case ST_OPTIONS:
         G.title = tr(STR_OPTIONS);
@@ -490,7 +490,7 @@ static void build_menu(void)
         for (int i = 0; i < G.fb_n; i++) {
             const MusEntry *e = &G.fb[i];
             char lab[56], val[24] = "";
-            snprintf(lab, sizeof lab, "%s%s", e->dir ? "▶ " : "", e->name);
+            snprintf(lab, sizeof lab, "%s%s", e->dir ? "> " : "", e->name);
             while (strlen(lab) > 3 && d2_text_width(FM, lab) > (e->dir ? 285.0f : 170.0f)) {
                 size_t n = strlen(lab) - 1;
                 while (n > 0 && ((unsigned char)lab[n] & 0xC0) == 0x80) n--;
@@ -499,50 +499,50 @@ static void build_menu(void)
             if (strlen(lab) < strlen(e->name) + (e->dir ? 3u : 0u)) strncat(lab, "..", sizeof lab - strlen(lab) - 1);
             Item *it = add(lab, "");
             if (!e->dir) {
-                if (G.fb_mark[i]) { snprintf(val, sizeof val, "choisi"); it->vcol = GREEN; }
-                else if (e->done) { snprintf(val, sizeof val, "déjà fait"); it->vcol = GREY; }
-                else if (e->size_kb >= 1024) snprintf(val, sizeof val, "%.1f Mo", e->size_kb / 1024.0f);
-                else snprintf(val, sizeof val, "%u Ko", e->size_kb);
+                if (G.fb_mark[i]) { snprintf(val, sizeof val, "selecionado"); it->vcol = GREEN; }
+                else if (e->done) { snprintf(val, sizeof val, "ja feito"); it->vcol = GREY; }
+                else if (e->size_kb >= 1024) snprintf(val, sizeof val, "%.1f MB", e->size_kb / 1024.0f);
+                else snprintf(val, sizeof val, "%u KB", e->size_kb);
                 snprintf(it->value, sizeof it->value, "%s", val);
             }
         }
-        if (G.n == 0) add("(aucun dossier ni fichier MP3 ici)", "");
+        if (G.n == 0) add("(nenhuma pasta ou arquivo MP3 aqui)", "");
         break;
     case ST_HELP:
-        G.title = "Commandes";
-        add("Retour", NULL);
+        G.title = "Controles";
+        add("Voltar", NULL);
         break;
     case ST_CAREER:
-        G.title = "Mode Carrière";
-        add("Championnats", s->champ >= 0 ? "en cours" : "▶");
-        add("Permis de conduire", licence_name(licence_level(s)));
-        add("Concessionnaire", "▶");
-        add("Mon garage", car_models[s->car].name);
-        add("Atelier (préparation)", "▶");
-        add("Aides à la conduite", "▶");
+        G.title = "Modo Carreira";
+        add("Campeonatos", s->champ >= 0 ? "em curso" : ">");
+        add("Carteira de motorista", licence_name(licence_level(s)));
+        add("Concessionaria", ">");
+        add("Minha garagem", car_models[s->car].name);
+        add("Oficina (preparacao)", ">");
+        add("Ajudas de direcao", ">");
         add("Menu principal", NULL);
         break;
     case ST_DEALER:
-        G.title = "Concessionnaire";
+        G.title = "Concessionaria";
         G.preview = 1;
-        G.hint = "◀▶ couleur/livrée";
+        G.hint = "<> cor/pintura";
         for (int i = 0; i < NCARS; i++) {
-            if (s->owned[i]) snprintf(b, sizeof b, "Possédée");
+            if (s->owned[i]) snprintf(b, sizeof b, "Adquirido");
             else money(b, sizeof b, car_models[i].price);
             Item *it = add(car_models[i].name, b);
             it->vcol = s->owned[i] ? GREEN : (s->credits >= car_models[i].price ? GOLD : GREY);
         }
         break;
     case ST_GARAGE:
-        G.title = "Mon garage";
-        adj("Voiture", car_models[s->car].name);
-        adj(look_is_livery(G.sel_paint) ? "Livrée" : "Couleur", look_name(G.sel_paint));
-        add("Repeindre", "500 Cr");
-        add("Aller à l'atelier", "▶");
-        add("Retour", NULL);
+        G.title = "Minha garagem";
+        adj("Carro", car_models[s->car].name);
+        adj(look_is_livery(G.sel_paint) ? "Adesivo" : "Cor", look_name(G.sel_paint));
+        add("Repintar", "500 Cr");
+        add("Ir para a oficina", ">");
+        add("Voltar", NULL);
         break;
     case ST_TUNING:
-        G.title = "Atelier";
+        G.title = "Oficina";
         for (int i = 0; i < UP_COUNT; i++) {
             int lv = s->up[s->car][i];
             snprintf(a, sizeof a, "%s  %d/%d", up_names[i], lv, up_max[i]);
@@ -552,39 +552,39 @@ static void build_menu(void)
             if (lv >= up_max[i]) it->vcol = GREEN;
             else if (s->credits < up_price(s->car, i, lv + 1)) it->vcol = GREY;
         }
-        add("Démonter toutes les pièces", "remb. 50 %");
+        add("Desmontar todas as pecas", "reemb. 50 %");
         break;
     case ST_CHAMPS:
-        G.title = "Championnats";
+        G.title = "Campeonatos";
         G.preview = 1;
         for (int i = 0; i < NCHAMPS; i++) {
             Item *it;
-            if (s->champ == i) it = add(champs[i].name, "En cours");
+            if (s->champ == i) it = add(champs[i].name, "Em curso");
             else if (licence_level(s) < champs[i].licence) { it = add(champs[i].name, licence_name(champs[i].licence)); it->vcol = GREY; it->dim = 1; }
-            else it = add(champs[i].name, s->trophy[i] ? trophy_name(s->trophy[i]) : "Ouvert");
+            else it = add(champs[i].name, s->trophy[i] ? trophy_name(s->trophy[i]) : "Aberto");
         }
         break;
     case ST_CHAMP: {
         const ChampDef *c = &champs[s->champ < 0 ? 0 : s->champ];
         G.title = c->name;
-        snprintf(a, sizeof a, "Course %d/%d", s->champ_race + 1, c->n);
+        snprintf(a, sizeof a, "Corrida %d/%d", s->champ_race + 1, c->n);
         add(a, track_defs[c->tracks[s->champ_race % c->n]].name);
-        adj("Météo", weather_name(s->weather & 1));
-        add("Aides à la conduite", "▶");
-        add("Abandonner", G.confirm == 3 ? "Sûr ?" : "");
-        add("Retour", NULL);
+        adj("Clima", weather_name(s->weather & 1));
+        add("Ajudas de direcao", ">");
+        add("Abandonar", G.confirm == 3 ? "Certeza ?" : "");
+        add("Voltar", NULL);
     } break;
     case ST_CHAMPEND:
-        G.title = "Championnat terminé";
+        G.title = "Campeonato concluido";
         G.back = 0;
-        add("Continuer", NULL);
+        add("Continuar", NULL);
         break;
     case ST_LICENCES:
-        G.title = "Permis de conduire";
+        G.title = "Carteira de motorista";
         G.preview = 1;
         for (int i = 0; i < NLICENCES; i++) {
             Item *it;
-            if (s->licences & (1 << i)) { it = add(licences[i].name, "Réussi"); it->vcol = GREEN; }
+            if (s->licences & (1 << i)) { it = add(licences[i].name, "Aprovado"); it->vcol = GREEN; }
             else { money(b, sizeof b, licences[i].reward); it = add(licences[i].name, b); }
             if (licence_level(s) < i / 2) { it->dim = 1; it->vcol = GREY; }
         }
@@ -593,16 +593,16 @@ static void build_menu(void)
         G.title = tr(STR_PAUSE);
         add(tr(STR_RESUME), NULL);
         add(tr(STR_RESTART), NULL);
-        add("Aides à la conduite", "▶");
-        adj("Caméra", cam_name(G.race.cam & 3));
-        if (G.setup.mode == RM_TIME) adj("Voiture fantôme", yesno(s->ghost));
-        add(G.setup.mode == RM_LICENCE ? "Quitter l'épreuve" : G.setup.mode == RM_HIGHWAY ? "Terminer : voir le score" : tr(STR_EXIT_RACE), NULL);
+        add("Ajudas de direcao", ">");
+        adj("Camera", cam_name(G.race.cam & 3));
+        if (G.setup.mode == RM_TIME) adj("Carro fantasma", yesno(s->ghost));
+        add(G.setup.mode == RM_LICENCE ? "Sair da prova" : G.setup.mode == RM_HIGHWAY ? "Encerrar : ver pontos" : tr(STR_EXIT_RACE), NULL);
         break;
     case ST_RESULTS:
-        G.title = "Résultats";
+        G.title = "Resultados";
         G.back = 0;
-        add("Continuer", NULL);
-        if (G.setup.mode != RM_CHAMP) add("Recommencer", NULL);
+        add("Continuar", NULL);
+        if (G.setup.mode != RM_CHAMP) add("Recomecar", NULL);
         break;
     default: break;
     }
@@ -768,8 +768,8 @@ static void handle_menu(int ev)
         if (ev == EV_BACK) { beep_back(); store(); go(G.aids_back); break; }
         beep_move();
         if (cur < 7) toggle_aid(cur);
-        else if (ev == EV_OK && cur == 7) { Aids a = { 1, 1, 1, 1, 1, 1, 1 }; s->aids = a; toast("Toutes les aides activées"); }
-        else if (ev == EV_OK && cur == 8) { Aids a = { 0, 0, 0, 0, 0, 0, 0 }; s->aids = a; toast("Toutes les aides coupées"); }
+        else if (ev == EV_OK && cur == 7) { Aids a = { 1, 1, 1, 1, 1, 1, 1 }; s->aids = a; toast("Todas as ajudas ativadas"); }
+        else if (ev == EV_OK && cur == 8) { Aids a = { 0, 0, 0, 0, 0, 0, 0 }; s->aids = a; toast("Todas as ajudas desativadas"); }
         break;
        case ST_OPTIONS:
         if (ev == EV_BACK) { beep_back(); store(); go_main(); break; }
@@ -786,17 +786,17 @@ static void handle_menu(int ev)
             files_enter(G.fb_dir);
             go(ST_FILES);
         }
-        else if (cur == 8 && ev == EV_OK) {
-            if (music_mp3_count() == 0) { beep_no(); toast("Aucun morceau importe"); }
-            else if (G.confirm != 8) { G.confirm = 8; beep_no(); toast("Vos morceaux importes seront effaces (pas les originaux)"); }
-            else { while (music_mp3_count() > 0 && music_mp3_delete(0)) {} G.confirm = -1; toast("Morceaux importes effaces"); }
+                else if (cur == 8 && ev == EV_OK) {
+            if (music_mp3_count() == 0) { beep_no(); toast("Nenhuma musica importada"); }
+            else if (G.confirm != 8) { G.confirm = 8; beep_no(); toast("Suas musicas importadas serao apagadas (nao os originais)"); }
+            else { while (music_mp3_count() > 0 && music_mp3_delete(0)) {} G.confirm = -1; toast("Musicas importadas apagadas"); }
         }
         else if (cur == 9 && ev == EV_OK) {
-            if (G.confirm != 9) { G.confirm = 9; beep_no(); toast("Carriere et records seront effaces"); }
+            if (G.confirm != 9) { G.confirm = 9; beep_no(); toast("Carreira e recordes serao apagados"); }
             else {
                 save_default(s);
                 for (int i = 0; i < NTRACKS; i++) { char path[256]; ghost_path(path, sizeof path, i); remove(path); }
-                store(); G.confirm = -1; toast("Sauvegarde effacée");
+                store(); G.confirm = -1; toast("Progresso apagado");
             }
         }
         break;
@@ -810,10 +810,10 @@ static void handle_menu(int ev)
             const MusEntry *e = &G.fb[i];
             if (e->dir) {
                 char sub[300];
-                if (strlen(G.fb_dir) + strlen(e->name) + 2 >= sizeof sub) { beep_no(); toast("Chemin trop long"); break; }
+                if (strlen(G.fb_dir) + strlen(e->name) + 2 >= sizeof sub) { beep_no(); toast("Caminho muito longo"); break; }
                 snprintf(sub, sizeof sub, "%s%s/", G.fb_dir, e->name);
                 beep_ok(); files_enter(sub);
-            } else if (e->done && !G.fb_mark[i]) { beep_no(); toast("Déjà importé"); }
+            } else if (e->done && !G.fb_mark[i]) { beep_no(); toast("Ja importado"); }
             else { G.fb_mark[i] = !G.fb_mark[i]; beep_move(); }
         }
         break;
@@ -835,12 +835,12 @@ static void handle_menu(int ev)
         if (ev == EV_BACK) { beep_back(); go(ST_CAREER); }
         else if (ev == EV_LEFT || ev == EV_RIGHT) { G.sel_paint = cycle(G.sel_paint, d, NLOOKS); beep_move(); }
         else if (ev == EV_OK) {
-            if (s->owned[cur]) { s->car = (uint8_t)cur; store(); beep_ok(); toast("Voiture sélectionnée dans votre garage"); }
-            else if (s->credits < car_models[cur].price) { beep_no(); toast("Pas assez de crédits : gagnez des courses !"); }
-            else if (G.confirm != cur) { G.confirm = cur; beep_ok(); toast("Appuyez encore sur A pour acheter"); }
+            if (s->owned[cur]) { s->car = (uint8_t)cur; store(); beep_ok(); toast("Carro selecionado na sua garagem"); }
+            else if (s->credits < car_models[cur].price) { beep_no(); toast("Creditos insuficientes : venca corridas !"); }
+            else if (G.confirm != cur) { G.confirm = cur; beep_ok(); toast("Pressione X novamente para comprar"); }
             else {
                 s->credits -= car_models[cur].price; s->owned[cur] = 1; s->paint[cur] = (uint8_t)G.sel_paint; s->car = (uint8_t)cur;
-                G.confirm = -1; store(); p_audio_beep(1500, 0.3f, 0.4f); toast("Félicitations pour votre achat !");
+                G.confirm = -1; store(); p_audio_beep(1500, 0.3f, 0.4f); toast("Parabens pela sua compra !");
             }
         }
         break;
@@ -852,9 +852,9 @@ static void handle_menu(int ev)
             s->car = (uint8_t)m; G.sel_paint = s->paint[m]; store(); beep_move();
         } else if (cur == 1) { G.sel_paint = cycle(G.sel_paint, d, NLOOKS); beep_move(); }
         else if (cur == 2 && ev == EV_OK) {
-            if (G.sel_paint == s->paint[s->car]) { beep_no(); toast("Choisissez d'abord une autre couleur"); }
-            else if (s->credits < 500) { beep_no(); toast("Pas assez de crédits"); }
-            else { s->credits -= 500; s->paint[s->car] = (uint8_t)G.sel_paint; store(); beep_ok(); toast("Voiture repeinte"); }
+            if (G.sel_paint == s->paint[s->car]) { beep_no(); toast("Escolha outra cor primeiro"); }
+            else if (s->credits < 500) { beep_no(); toast("Creditos insuficientes"); }
+            else { s->credits -= 500; s->paint[s->car] = (uint8_t)G.sel_paint; store(); beep_ok(); toast("Carro repintado"); }
         } else if (cur == 3 && ev == EV_OK) { beep_ok(); go(ST_TUNING); }
         break;
     case ST_TUNING:
@@ -862,19 +862,19 @@ static void handle_menu(int ev)
         if (ev != EV_OK) break;
         if (cur < UP_COUNT) {
             int lv = s->up[s->car][cur];
-            if (lv >= up_max[cur]) { beep_no(); toast("Niveau maximum atteint"); break; }
+            if (lv >= up_max[cur]) { beep_no(); toast("Nivel maximo atingido"); break; }
             int price = up_price(s->car, cur, lv + 1);
-            if (s->credits < price) { beep_no(); toast("Pas assez de crédits"); }
-            else if (G.confirm != cur) { G.confirm = cur; beep_ok(); toast("Appuyez encore sur A pour installer"); }
-            else { s->credits -= price; s->up[s->car][cur]++; G.confirm = -1; store(); p_audio_beep(1500, 0.2f, 0.4f); toast("Pièce installée"); }
+            if (s->credits < price) { beep_no(); toast("Creditos insuficientes"); }
+            else if (G.confirm != cur) { G.confirm = cur; beep_ok(); toast("Pressione X novamente para instalar"); }
+            else { s->credits -= price; s->up[s->car][cur]++; G.confirm = -1; store(); p_audio_beep(1500, 0.2f, 0.4f); toast("Peca instalada"); }
         } else {
-            if (G.confirm != cur) { G.confirm = cur; beep_ok(); toast("Appuyez encore sur A pour démonter"); break; }
+            if (G.confirm != cur) { G.confirm = cur; beep_ok(); toast("Pressione X novamente para desmontar"); break; }
             int back = 0;
             for (int i = 0; i < UP_COUNT; i++) {
                 for (int l = 1; l <= s->up[s->car][i]; l++) back += up_price(s->car, i, l) / 2;
                 s->up[s->car][i] = 0;
             }
-            s->credits += back; G.confirm = -1; store(); beep_ok(); toast("Voiture remise d'origine");
+            s->credits += back; G.confirm = -1; store(); beep_ok(); toast("Carro restaurado ao original");
         }
         break;
     case ST_CHAMPS:
@@ -882,9 +882,9 @@ static void handle_menu(int ev)
         else if (ev == EV_OK) {
             if (s->champ == cur) { beep_ok(); G.cursor[ST_CHAMP] = 0; go(ST_CHAMP); break; }
             char m[80];
-            if (licence_level(s) < champs[cur].licence) { beep_no(); snprintf(m, sizeof m, "Il faut d'abord le %s", licence_name(champs[cur].licence)); toast(m); }
-            else if (owned_pp(s->car) > champs[cur].pp_max) { beep_no(); snprintf(m, sizeof m, "Voiture trop puissante (PP %d)", owned_pp(s->car)); toast(m); }
-            else if (s->champ >= 0 && G.confirm != cur) { G.confirm = cur; beep_no(); toast("A : abandonner le championnat en cours"); }
+            if (licence_level(s) < champs[cur].licence) { beep_no(); snprintf(m, sizeof m, "Necessario primeiro : %s", licence_name(champs[cur].licence)); toast(m); }
+            else if (owned_pp(s->car) > champs[cur].pp_max) { beep_no(); snprintf(m, sizeof m, "Carro muito potente (PP %d)", owned_pp(s->car)); toast(m); }
+            else if (s->champ >= 0 && G.confirm != cur) { G.confirm = cur; beep_no(); toast("X : abandonar o campeonato atual"); }
             else {
                 s->champ = (int8_t)cur; s->champ_race = 0; s->champ_car = s->car;
                 memset(s->champ_pts, 0, sizeof s->champ_pts);
@@ -909,7 +909,7 @@ static void handle_menu(int ev)
     case ST_LICENCES:
         if (ev == EV_BACK) { beep_back(); go(ST_CAREER); }
         else if (ev == EV_OK) {
-            if (licence_level(s) < cur / 2) { beep_no(); toast("Réussissez d'abord le permis précédent"); }
+            if (licence_level(s) < cur / 2) { beep_no(); toast("Conclua primeiro a licenca anterior"); }
             else { beep_ok(); start_licence(cur); }
         }
         break;
@@ -970,7 +970,7 @@ static void music_sync(void)
 static void radio_fill(void)
 {
     hud_radio.station = G.save.radio;
-    hud_radio.name = G.save.radio > 0 ? music_title(G.save.radio) : "Radio coupée";
+    hud_radio.name = G.save.radio > 0 ? music_title(G.save.radio) : "Radio desligada";
     hud_radio.title = G.save.radio > 0 ? music_now_playing() : "";
 }
 
@@ -1054,12 +1054,12 @@ void game_suspend(void)
 /* conversion des MP3 : un petit morceau de travail par image, B pour arrêter */
 static void update_import(const Input *in)
 {
-    if ((in->down & K_B) || (in->touch_down && in->ty >= 213 && in->tx < 88)) { beep_back(); toast("Conversion arrêtée (le reste plus tard)"); go(G.import_back); return; }
+    if ((in->down & K_B) || (in->touch_down && in->ty >= 213 && in->tx < 88)) { beep_back(); toast("Conversao parada (o restante depois)"); go(G.import_back); return; }
     int more = music_import_step(&G.import_done, &G.import_total, G.import_name, sizeof G.import_name);
     if (!more) {
         char m[64];
-        snprintf(m, sizeof m, "Terminé : %d morceau%s prêt%s", music_mp3_count(), music_mp3_count() > 1 ? "x" : "", music_mp3_count() > 1 ? "s" : "");
-        if (music_import_failed() > 0) snprintf(m, sizeof m, "%d prêt%s, %d illisible%s", music_mp3_count(), music_mp3_count() > 1 ? "s" : "", music_import_failed(), music_import_failed() > 1 ? "s" : "");
+        snprintf(m, sizeof m, "Concluido : %d musica%s pronta%s", music_mp3_count(), music_mp3_count() > 1 ? "s" : "", music_mp3_count() > 1 ? "s" : "");
+        if (music_import_failed() > 0) snprintf(m, sizeof m, "%d pronta%s, %d ilegivel%s", music_mp3_count(), music_mp3_count() > 1 ? "s" : "", music_import_failed(), music_import_failed() > 1 ? "s" : "");
         toast(m); p_audio_beep(1500, 0.25f, 0.4f);
         go(G.import_back);
         if (G.import_back == ST_FILES) { int c = G.cursor[ST_FILES], sc = G.scroll[ST_FILES]; files_refresh(); G.cursor[ST_FILES] = c < G.n ? c : 0; G.scroll[ST_FILES] = sc; }
@@ -1097,10 +1097,10 @@ void game_update(const Input *in, float dt)
             for (int i = 0; i < G.fb_n; i++) if (!G.fb[i].dir && !G.fb[i].done) G.fb_mark[i] = any > 0;
             beep_ok();
         }
-        if ((in->down & (K_Y | K_START)) || touch_btn) {
+            if ((in->down & (K_Y | K_START)) || touch_btn) {
             if (files_start_import()) {
                 beep_ok(); G.import_back = ST_FILES; G.import_done = G.import_total = G.import_ok = 0; G.import_name[0] = 0; go(ST_IMPORT);
-            } else { beep_no(); toast("Cochez des fichiers avec A (ou X pour tout)"); }
+            } else { beep_no(); toast("Marque arquivos com X (ou Triangulo para todos)"); }
             return;
         }
     }
@@ -1180,17 +1180,18 @@ static void car_sheet(int model, const uint8_t *up, const uint8_t *next)
     d2_textr(388, 7, FB, car_pp(&n) > car_pp(&s) ? GREEN : GOLD, a);
     d2_rect(52, 164, 296, 72, PANEL);
     float y = 167;
-    snprintf(a, sizeof a, "%d ch", (int)(n.power / 735.5f + 0.5f));
-    stat_bar(60, y, "Puissance", (s.power / 735.5f) / 900.0f, (n.power / 735.5f) / 900.0f, a);
+    snprintf(a, sizeof a, "%d cv", (int)(n.power / 735.5f + 0.5f));
+    stat_bar(60, y, "Potencia", (s.power / 735.5f) / 900.0f, (n.power / 735.5f) / 900.0f, a);
     snprintf(a, sizeof a, "%d kg", (int)(n.mass + 0.5f));
-    stat_bar(60, y + 13.5f, "Légèreté", (1900 - s.mass) / 1100.0f, (1900 - n.mass) / 1100.0f, a);
+    stat_bar(60, y + 13.5f, "Leveza", (1900 - s.mass) / 1100.0f, (1900 - n.mass) / 1100.0f, a);
     snprintf(a, sizeof a, "%d km/h", (int)(n.vmax * 3.6f));
-    stat_bar(60, y + 27, "Vitesse max", (s.vmax * 3.6f - 130) / 240.0f, (n.vmax * 3.6f - 130) / 240.0f, a);
+    stat_bar(60, y + 27, "Velocidade max", (s.vmax * 3.6f - 130) / 240.0f, (n.vmax * 3.6f - 130) / 240.0f, a);
     float gs = s.grip * (1 + s.downforce * 1600), gn = n.grip * (1 + n.downforce * 1600);
     snprintf(a, sizeof a, "%.2f g", gn);
-    stat_bar(60, y + 40.5f, "Adhérence", (gs - 0.8f) / 1.0f, (gn - 0.8f) / 1.0f, a);
+    stat_bar(60, y + 40.5f, "Aderencia", (gs - 0.8f) / 1.0f, (gn - 0.8f) / 1.0f, a);
     snprintf(a, sizeof a, "%.2f g", n.brake * n.grip);
-    stat_bar(60, y + 54, "Freinage", (s.brake * s.grip - 0.75f) / 1.35f, (n.brake * n.grip - 0.75f) / 1.35f, a);
+    stat_bar(60, y + 54, "Frenagem", (s.brake * s.grip - 0.75f) / 1.35f, (n.brake * n.grip - 0.75f) / 1.35f, a);
+
 }
 
 static void ensure_show(int model, int paint)
@@ -1237,38 +1238,38 @@ static void showroom(float eye, float yoff)
 
 static void top_help(void)
 {
-    backdrop("Commandes");
+    backdrop("Controles");
     static const char *k[][2] = {
-        { "Pad circulaire / croix", "Tourner" }, { "R  (ou A en auto)", "Accélérer" }, { "L  (ou B en auto)", "Freiner, puis marche arrière" },
-        { "Y", "Frein à main" }, { "A / B  (boîte manuelle)", "Monter / descendre un rapport" },
-        { "Croix bas", "Regarder derrière" }, { "X", "Changer de caméra" }, { "SELECT", "Replacer la voiture" },
-        { "START", "Pause" }, { "Écran tactile", "Aides, radio (autoroute)" }, { "Croix haut", "Radio suivante (autoroute)" } };
+        { "Analogico / Setas", "Virar" }, { "R (ou X no auto)", "Acelerar" }, { "L (ou Bolinha no auto)", "Frear e dar re" },
+        { "Triangulo", "Freio de mao" }, { "X / Bolinha (manual)", "Subir / descer marcha" },
+        { "Seta baixo", "Olhar para tras" }, { "Quadrado", "Mudar camera" }, { "SELECT", "Reposicionar carro" },
+        { "START", "Pausa" }, { "Tela de toque", "Ajudas, radio (estrada)" }, { "Seta cima", "Proxima radio (estrada)" } };
     for (int i = 0; i < 11; i++) {
         float y = 44 + i * 17.5f;
         if (i & 1) d2_rect(8, y - 1, 384, 17, RGBA(255, 255, 255, 14));
         d2_text(16, y, FM, GOLD, k[i][0]);
-        d2_text(190, y, FM, WHITE, k[i][1]);
+        d2_text(196, y, FM, WHITE, k[i][1]);
     }
 }
 
 static void top_aids(void)
 {
     static const char *txt[9][2] = {
-        { "ABS", "Empêche les roues de se bloquer au freinage : vous pouvez tourner tout en freinant fort." },
-        { "Antipatinage", "Évite que les roues patinent à l'accélération. Très utile avec les voitures puissantes." },
-        { "Contrôle de stabilité", "Rattrape la voiture quand elle commence à partir en tête-à-queue." },
-        { "Trajectoire idéale", "Des repères sur la piste. Vert : accélérez. Jaune : attention. Rouge : freinez !" },
-        { "Aide au freinage", "La voiture freine toute seule avant les virages. Idéal pour débuter." },
-        { "Aide à la direction", "La voiture vous aide à suivre la bonne trajectoire. Vous gardez la main avec le pad." },
-        { "Boîte de vitesses", "Auto : les rapports passent seuls. Manuelle : A pour monter, B pour descendre." },
-        { "Débutant", "Active toutes les aides, avec la boîte automatique." },
-        { "Expert", "Coupe toutes les aides et passe en boîte manuelle. Bon courage !" } };
-    backdrop("Aides à la conduite");
+        { "ABS", "Impede que as rodas travem ao frear : voce pode virar enquanto freia forte." },
+        { "Controle de tracao", "Evita que as rodas patinem na aceleracao. Muito util com carros potentes." },
+        { "Controle de estabilidade", "Segura o carro quando ele comeca a rodar na pista." },
+        { "Linha ideal", "Marcacoes na pista. Verde : acelere. Amarelo : atencao. Vermelho : freie !" },
+        { "Ajuda de freio", "O carro freia sozinho antes das curvas. Ideal para comecar." },
+        { "Ajuda de direcao", "O carro ajuda a manter o tracado ideal. Voce continua no controle." },
+        { "Cambio", "Auto : marchas trocam sozinhas. Manual : X para subir, Bolinha para descer." },
+        { "Iniciante", "Ativa todas as ajudas, com cambio automatico." },
+        { "Experiente", "Desliga todas as ajudas e usa cambio manual. Boa sorte !" } };
+    backdrop("Ajudas de direcao");
     int c = G.cursor[ST_AIDS] % 9;
     d2_rect(20, 62, 360, 120, PANEL); d2_rect(20, 62, 4, 120, ACCENT);
     d2_text(36, 66, FB, GOLD, txt[c][0]);
     wrapped(36, 108, 330, FM, WHITE, txt[c][1]);
-    d2_textc(200, 214, FS, GREY, "Pendant la course, touchez les boutons de l'écran du bas.");
+    d2_textc(200, 214, FS, GREY, "Durante a corrida, toque nos botoes na parte inferior.");
 }
 
 static void top_track(void)
@@ -1279,29 +1280,29 @@ static void top_track(void)
     backdrop(d->name);
     d2_rect(184, 46, 208, 186, RGBA(0, 0, 0, 100));
     hud_outline(id, 196, 56, 184, 166, WHITE);
-    d2_text(14, 52, FS, GREY, "DÉCOR");
+    d2_text(14, 52, FS, GREY, "CENARIO");
     wrapped(14, 66, 164, FM, WHITE, d->place);
-    d2_text(14, 108, FS, GREY, "DIFFICULTÉ");
+    d2_text(14, 108, FS, GREY, "DIFICULDADE");
     d2_text(14, 122, FM, GOLD, d->level);
     char a[32], b[64];
     if (d->kind == TK_HIGHWAY) {
         int hi = HW_INDEX(id) % NHIGHWAYS;
-        d2_text(14, 148, FS, GREY, "MEILLEUR SCORE");
+        d2_text(14, 148, FS, GREY, "MELHOR PONTUACAO");
         if (G.save.record_ms[id]) {
             snprintf(a, sizeof a, "%u", (unsigned)G.save.record_ms[id]);
             d2_text(14, 162, FB, CYAN, a);
-            snprintf(b, sizeof b, "%.1f km · %d frôlements", G.save.hw_dist[hi] / 1000.0f, (int)G.save.hw_near[hi]);
+            snprintf(b, sizeof b, "%.1f km - %d finas", G.save.hw_dist[hi] / 1000.0f, (int)G.save.hw_near[hi]);
             d2_text(14, 196, FS, WHITE, b);
-        } else d2_text(14, 162, FM, GREY, "Pas encore de score");
+        } else d2_text(14, 162, FM, GREY, "Sem pontuacao ainda");
         return;
     }
-    d2_text(14, 148, FS, GREY, "RECORD");
+    d2_text(14, 148, FS, GREY, "RECORDE");
     if (G.save.record_ms[id]) {
         format_time(a, sizeof a, G.save.record_ms[id] / 1000.0f);
         d2_text(14, 162, FB, CYAN, a);
         snprintf(b, sizeof b, "%s", car_models[G.save.record_car[id] % NCARS].name);
         d2_text(14, 196, FS, WHITE, b);
-    } else d2_text(14, 162, FM, GREY, "Aucun (contre-la-montre)");
+    } else d2_text(14, 162, FM, GREY, "Nenhum (contra o tempo)");
 }
 
 static void top_champs(void)
@@ -1311,19 +1312,19 @@ static void top_champs(void)
     char a[96], m[32];
     backdrop(c->name);
     d2_text(14, 44, FM, WHITE, c->desc);
-    if (c->pp_max > 1000) snprintf(a, sizeof a, "Puissance libre   ·   Requis : %s", c->licence ? licence_name(c->licence) : "aucun permis");
-    else snprintf(a, sizeof a, "Voiture : %d PP maximum   ·   Requis : %s", c->pp_max, c->licence ? licence_name(c->licence) : "aucun permis");
+    if (c->pp_max > 1000) snprintf(a, sizeof a, "Potencia livre   -   Requisito : %s", c->licence ? licence_name(c->licence) : "nenhuma carteira");
+    else snprintf(a, sizeof a, "Carro : %d PP maximo   -   Requisito : %s", c->pp_max, c->licence ? licence_name(c->licence) : "nenhuma carteira");
     d2_text(14, 64, FS, GOLD, a);
     for (int i = 0; i < c->n; i++) {
-        snprintf(a, sizeof a, "%d. %s (%d tours)", i + 1, track_defs[c->tracks[i]].name, c->laps[i]);
+        snprintf(a, sizeof a, "%d. %s (%d voltas)", i + 1, track_defs[c->tracks[i]].name, c->laps[i]);
         d2_text(14, 86 + i * 16, FM, WHITE, a);
     }
     d2_rect(250, 86, 140, 96, PANEL);
-    d2_text(258, 90, FS, GREY, "Prime par course");
-    for (int i = 0; i < 3; i++) { money(m, sizeof m, c->prize[i]); snprintf(a, sizeof a, "%d%s : %s", i + 1, i ? "e" : "er", m); d2_text(258, 108 + i * 15, FS, WHITE, a); }
-    d2_text(258, 156, FS, GREY, "Bonus du titre");
+    d2_text(258, 90, FS, GREY, "Premio por corrida");
+    for (int i = 0; i < 3; i++) { money(m, sizeof m, c->prize[i]); snprintf(a, sizeof a, "%do : %s", i + 1, m); d2_text(258, 108 + i * 15, FS, WHITE, a); }
+    d2_text(258, 156, FS, GREY, "Bonus do titulo");
     money(m, sizeof m, c->bonus); d2_text(258, 168, FS, GOLD, m);
-    snprintf(a, sizeof a, "Votre voiture : %s (PP %d)", car_models[G.save.car].name, owned_pp(G.save.car));
+    snprintf(a, sizeof a, "Seu carro : %s (PP %d)", car_models[G.save.car].name, owned_pp(G.save.car));
     d2_rect(8, 206, 384, 24, PANEL);
     d2_textc(200, 210, FM, owned_pp(G.save.car) <= c->pp_max ? GREEN : ACCENT, a);
 }
@@ -1342,7 +1343,7 @@ static void standings(const int *pts, const Entrant *opp, float y0)
         float y = y0 + i * 21;
         d2_rect(30, y, 340, 19, c == 0 ? RGBA(205, 38, 45, 220) : RGBA(0, 0, 0, 120));
         d2_textf(38, y + 1, FM, GOLD, "%d.", i + 1);
-        d2_text(64, y + 1, FM, WHITE, c ? opp[c - 1].name : "VOUS");
+        d2_text(64, y + 1, FM, WHITE, c ? opp[c - 1].name : "VOCE");
         d2_text(180, y + 3, FS, GREY, car_models[c ? opp[c - 1].model : G.save.champ_car].name);
         d2_textf(318, y + 1, FM, WHITE, "%d pts", pts[c]);
     }
@@ -1355,10 +1356,10 @@ static void top_champ(void)
     champ_opponents(opp, id);
     int pts[MAX_CARS];
     for (int i = 0; i < MAX_CARS; i++) pts[i] = G.save.champ_pts[i];
-    backdrop("Classement");
+    backdrop("Classificacao");
     standings(pts, opp, 48);
-    d2_textf(30, 184, FM, CYAN, "Prochaine course : %s", track_defs[champs[id].tracks[G.save.champ_race % champs[id].n]].name);
-    d2_textf(30, 204, FS, GREY, "Voiture engagée : %s  (PP %d)   ·   Difficulté : %s", car_models[G.save.champ_car].name, owned_pp(G.save.champ_car), diff_name(G.save.difficulty & 3));}
+    d2_textf(30, 184, FM, CYAN, "Proxima corrida : %s", track_defs[champs[id].tracks[G.save.champ_race % champs[id].n]].name);
+    d2_textf(30, 204, FS, GREY, "Carro inscrito : %s  (PP %d)   -   Dificuldade : %s", car_models[G.save.champ_car].name, owned_pp(G.save.champ_car), diff_name(G.save.difficulty & 3));}
 
 static void top_champend(void)
 {
@@ -1366,8 +1367,8 @@ static void top_champend(void)
     backdrop(c->name);
     standings(G.final_pts, G.final_opp, 44);
     char a[96], m[32];
-    if (G.champ_final == 1) snprintf(a, sizeof a, "CHAMPION !");
-    else snprintf(a, sizeof a, "%de au classement final", G.champ_final);
+    if (G.champ_final == 1) snprintf(a, sizeof a, "CAMPEAO !");
+    else snprintf(a, sizeof a, "%do na classificacao final", G.champ_final);
     d2_text_big(200, 170, FB, 1.0f, G.champ_final == 1 ? GOLD : WHITE, a);
     if (G.champ_bonus) { money(m, sizeof m, G.champ_bonus); snprintf(a, sizeof a, "Bonus : %s", m); d2_textc(200, 208, FM, GREEN, a); }
 }
@@ -1379,11 +1380,11 @@ static void top_licence(void)
     backdrop(l->name);
     d2_rect(16, 56, 368, 140, PANEL); d2_rect(16, 56, 4, 140, ACCENT);
     float y = wrapped(32, 66, 340, FM, WHITE, l->goal);
-    d2_textf(32, y + 10, FM, CYAN, "Circuit : %s", track_defs[l->track].name);
-    d2_textf(32, y + 30, FM, CYAN, "Voiture prêtée : %s", car_models[l->car].name);
-    if (G.save.licences & (1 << id)) d2_text(32, y + 56, FM, GREEN, "Épreuve réussie");
-    else { char m[32]; money(m, sizeof m, l->reward); d2_textf(32, y + 56, FM, GOLD, "Récompense : %s", m); }
-    d2_textc(200, 210, FS, GREY, "Les deux épreuves d'un niveau donnent le permis.");
+    d2_textf(32, y + 10, FM, CYAN, "Pista : %s", track_defs[l->track].name);
+    d2_textf(32, y + 30, FM, CYAN, "Carro emprestado : %s", car_models[l->car].name);
+    if (G.save.licences & (1 << id)) d2_text(32, y + 56, FM, GREEN, "Prova aprovada");
+    else { char m[32]; money(m, sizeof m, l->reward); d2_textf(32, y + 56, FM, GOLD, "Recompensa : %s", m); }
+    d2_textc(200, 210, FS, GREY, "As duas provas de um nivel liberam a carteira.");
 }
 
 static void top_results(void)
@@ -1392,11 +1393,11 @@ static void top_results(void)
     char a[64], t[24], m[32];
     if (r->set.mode == RM_LICENCE) {
         d2_rect(50, 46, 300, 130, PANEL);
-        d2_text_big(200, 56, FB, 1.2f, r->lic_result == 1 ? GREEN : ACCENT, r->lic_result == 1 ? "RÉUSSI !" : "ÉCHEC");
-        if (r->lic_result == 1) { format_time(t, sizeof t, r->lic_time); snprintf(a, sizeof a, "Temps : %s", t); }
+        d2_text_big(200, 56, FB, 1.2f, r->lic_result == 1 ? GREEN : ACCENT, r->lic_result == 1 ? "APROVADO !" : "FALHOU");
+        if (r->lic_result == 1) { format_time(t, sizeof t, r->lic_time); snprintf(a, sizeof a, "Tempo : %s", t); }
         else snprintf(a, sizeof a, "%s", r->lic_reason ? r->lic_reason : "");
         d2_textc(200, 104, FM, WHITE, a);
-        snprintf(a, sizeof a, "Temps limite : %.1f s", r->lic_limit);
+        snprintf(a, sizeof a, "Tempo limite : %.1f s", r->lic_limit);
         d2_textc(200, 126, FM, GREY, a);
         if (G.result_prize) { money(m, sizeof m, G.result_prize); snprintf(a, sizeof a, "+ %s", m); d2_textc(200, 150, FM, GOLD, a); }
         return;
@@ -1404,23 +1405,23 @@ static void top_results(void)
     if (r->set.mode == RM_HIGHWAY) {
         d2_rect(24, 22, 352, 198, PANEL);
         d2_rect(24, 22, 352, 34, RGBA(205, 38, 45, 230));
-        d2_text_big(200, 22, FB, 1.0f, WHITE, G.hw_newrec ? "NOUVEAU RECORD !" : "Fin du trajet");
+        d2_text_big(200, 22, FB, 1.0f, WHITE, G.hw_newrec ? "NOVO RECORDE !" : "Fim do trajeto");
         snprintf(a, sizeof a, "%d", r->hw_score);
         d2_text_big(200, 62, FB, 1.5f, GOLD, a);
-        d2_textc(200, 100, FS, GREY, "points");
-        d2_textf(40, 124, FM, WHITE, "Distance : %.2f km", r->hw_dist / 1000.0f);
-        d2_textf(40, 144, FM, WHITE, "Frôlements : %d  (combo max x%d)", r->hw_near, r->hw_combo_max);
-        d2_textf(40, 164, FM, WHITE, "Vitesse maxi : %d km/h", (int)(r->hw_top * 3.6f + 0.5f));
-        d2_textf(40, 184, FM, WHITE, "Chocs : %d   ·   Durée : %d min %02d s", r->hw_crashes, (int)(r->hw_time / 60), (int)r->hw_time % 60);
+        d2_textc(200, 100, FS, GREY, "pontos");
+        d2_textf(40, 124, FM, WHITE, "Distancia : %.2f km", r->hw_dist / 1000.0f);
+        d2_textf(40, 144, FM, WHITE, "Finas : %d  (combo max x%d)", r->hw_near, r->hw_combo_max);
+        d2_textf(40, 164, FM, WHITE, "Velocidade max : %d km/h", (int)(r->hw_top * 3.6f + 0.5f));
+        d2_textf(40, 184, FM, WHITE, "Batidas : %d   -   Duracao : %d min %02d s", r->hw_crashes, (int)(r->hw_time / 60), (int)r->hw_time % 60);
         int hi = HW_INDEX(r->set.track) % NHIGHWAYS;
-        d2_textf(40, 202, FS, CYAN, "Record : %u pts", (unsigned)G.save.record_ms[r->set.track]);
+        d2_textf(40, 202, FS, CYAN, "Recorde : %u pts", (unsigned)G.save.record_ms[r->set.track]);
         (void)hi;
         return;
     }
     d2_rect(24, 22, 352, 198, PANEL);
     d2_rect(24, 22, 352, 34, RGBA(205, 38, 45, 230));
-    if (r->ncars > 1) snprintf(a, sizeof a, G.result_pos == 0 ? "VICTOIRE !" : "%de place", G.result_pos + 1);
-    else snprintf(a, sizeof a, "Course terminée");
+    if (r->ncars > 1) snprintf(a, sizeof a, G.result_pos == 0 ? "VITORIA !" : "%do lugar", G.result_pos + 1);
+    else snprintf(a, sizeof a, "Corrida concluida");
     d2_text_big(200, 22, FB, 1.0f, WHITE, a);
     for (int i = 0; i < G.nrows; i++) {
         const Row *o = &G.rows[i];
@@ -1434,8 +1435,8 @@ static void top_results(void)
         d2_textr(366, y + 1, FM, WHITE, a);
     }
     format_time(t, sizeof t, r->best_lap);
-    d2_textf(36, 190, FS, CYAN, "Meilleur tour : %s", t);
-    if (G.result_prize) { money(m, sizeof m, G.result_prize); snprintf(a, sizeof a, "Prime : %s", m); d2_textr(366, 190, FM, GOLD, a); }
+    d2_textf(36, 190, FS, CYAN, "Melhor volta : %s", t);
+    if (G.result_prize) { money(m, sizeof m, G.result_prize); snprintf(a, sizeof a, "Premio : %s", m); d2_textr(366, 190, FM, GOLD, a); }
 }
 
 static void render_top(float eye)
@@ -1447,7 +1448,7 @@ static void render_top(float eye)
         p_mode2d(); p_depth(false, false); d2_begin();
         if (G.st == ST_TITLE) {
             logo(34, 1.0f);
-    d2_text(6, 226, FS, WHITE, "PORT PSV BY VSM GAMER-YT");
+    d2_text(6, 226, FS, WHITE, "PORT PSV BY VSM GAMMER-YT");
         //if (((int)(G.t * 2)) & 1) { d2_rect(96, 192, 208, 24, PANEL); d2_textc(200, 195, FM, WHITE, "Appuyez sur A pour jouer"); }
         } else {
             logo(4, 0.56f);
@@ -1464,7 +1465,7 @@ static void render_top(float eye)
         else if (G.st == ST_AIDS) { d2_rect(0, 0, 400, 240, RGBA(0, 0, 0, 140)); top_aids(); }
         else {
             hud_race_top(&G.race, &G.save, G.setup.mode == RM_TIME ? G.medals : NULL);
-            if (G.st == ST_PAUSE) { d2_rect(0, 0, 400, 240, RGBA(0, 0, 10, 130)); d2_text_big(200, 98, FB, 1.5f, WHITE, "PAUSE"); }
+            if (G.st == ST_PAUSE) { d2_rect(0, 0, 400, 240, RGBA(0, 0, 10, 130)); d2_text_big(200, 98, FB, 1.5f, WHITE, "PAUSA"); }
         }
         d2_flush();
         return;
@@ -1489,7 +1490,7 @@ static void render_top(float eye)
             d2_textr(388, 66, FS, CYAN, licence_name(licence_level(s)));
             int tr = 0;
             for (int i = 0; i < NCHAMPS; i++) tr += s->trophy[i] == 1;
-            d2_textf(298, 80, FS, WHITE, "Titres : %d/%d", tr, NCHAMPS);
+            d2_textf(298, 80, FS, WHITE, "Titulos : %d/%d", tr, NCHAMPS);
         }
         if (G.st == ST_CARSEL || G.st == ST_DEALER) { d2_rect(284, 44, 110, 16, PANEL); d2_textc(339, 45, FS, WHITE, look_name(paint)); }
         d2_flush();
@@ -1510,10 +1511,10 @@ static void render_top(float eye)
         d2_textc(200, 160, FM, WHITE, tr(STR_OPT_DESC));
         if (!p_audio_ok()) wrapped(24, 188, 352, FS, GOLD, tr(STR_UNAVAILABLE));
         break;
-    case ST_FILES: {
+        case ST_FILES: {
         backdrop(tr(STR_CHOOSE_MP3));
         d2_rect(16, 56, 368, 168, PANEL); d2_rect(16, 56, 4, 168, ACCENT);
-        d2_text(30, 58, FS, GREY, "Dossier :");
+        d2_text(30, 58, FS, GREY, "Pasta :");
         { char dd[44]; const char *d = G.fb_dir; size_t n = strlen(d); if (n > 44) { d += n - 41; snprintf(dd, sizeof dd, "...%s", d); } else snprintf(dd, sizeof dd, "%s", d); d2_text(30, 74, FS, WHITE, dd); }
         float y = wrapped(30, 100, 340, FS, WHITE, tr(STR_MP3_HELP_1));
         y = wrapped(30, y + 4, 340, FS, WHITE, tr(STR_MP3_HELP_2));
@@ -1551,15 +1552,15 @@ static void render_bottom(void)
     } else if (G.st == ST_RACE) {
 
         hud_race_bottom(&G.race, &G.save);
-    } else if (G.st == ST_IMPORT) {
+        } else if (G.st == ST_IMPORT) {
         d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16));
-        d2_text_big(160, 30, FB, 0.9f, WHITE, "Conversion…");
+        d2_text_big(160, 30, FB, 0.9f, WHITE, "Convertendo...");
         float k = G.import_total > 0 ? clampf(((float)G.import_done + music_import_fraction()) / G.import_total, 0, 1) : 0;
         d2_rect(30, 100, 260, 20, RGB(40, 46, 68));
         d2_rect(30, 100, 260 * k, 20, GREEN);
         { char c[24]; snprintf(c, sizeof c, "%d / %d", G.import_done, G.import_total); d2_textc(160, 126, FM, WHITE, c); }
-        d2_textc(160, 170, FS, GREY, "Ne fermez pas la console.");
-        d2_rect(4, 215, 84, 22, RGB(45, 55, 92)); d2_textc(46, 219, FS, WHITE, "Arrêter (B)");
+        d2_textc(160, 170, FS, GREY, "Nao feche o jogo.");
+        d2_rect(4, 215, 84, 22, RGB(45, 55, 92)); d2_textc(46, 219, FS, WHITE, "Parar (O)");
     } else {
         build_menu();
         menu_draw();
@@ -1577,7 +1578,7 @@ static void render_loading(void)
 {
     p_mode2d(); p_depth(false, false); d2_begin();
     d2_grad(0, 0, 400, 240, RGB(24, 31, 54), RGB(7, 9, 16));
-    d2_text_big(200, 88, FB, 1.0f, WHITE, "Chargement…");
+    d2_text_big(200, 88, FB, 1.0f, WHITE, "Carregando...");
     if (G.load_kind == LOAD_RACE) d2_textc(200, 132, FM, GOLD, track_defs[G.setup.track].name);
     d2_flush();
 }
@@ -1594,7 +1595,7 @@ void game_render(float slider)
         else render_top(iod > 0 ? (eye ? iod : -iod) : 0);
     }
     p_target(SCR_BOTTOM, RGB(0, 0, 0));
-    if (G.load_kind) { p_mode2d(); p_depth(false, false); d2_begin(); d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16)); d2_textc(160, 110, FM, GREY, "Préparation du circuit…"); d2_flush(); }
+    if (G.load_kind) { p_mode2d(); p_depth(false, false); d2_begin(); d2_grad(0, 0, 320, 240, RGB(24, 31, 54), RGB(7, 9, 16)); d2_textc(160, 110, FM, GREY, "Preparando pista..."); d2_flush(); }
     else render_bottom();
     p_end_frame();
 }
