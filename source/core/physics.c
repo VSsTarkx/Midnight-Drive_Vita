@@ -73,8 +73,11 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
         }
     }
 
-    /* marche arrière */
-    if (c->gear >= 0 && in->brake > 0.4f && vf < 0.6f && in->throttle < 0.1f) c->gear = -1;
+       /* marche arrière */
+    if (c->gear >= 0 && in->brake > 0.4f && vf < 0.25f && in->throttle < 0.1f) {
+        if (vf > 0.0f) vf = 0.0f;
+        c->gear = -1;
+    }
     else if (c->gear < 0 && in->throttle > 0.1f && vf > -1.0f) c->gear = 0;
     float rev = 0;
     if (c->gear < 0) { rev = in->brake; brake = in->throttle; throttle = 0; }
@@ -133,7 +136,7 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
     float resist = (sp->cd * v * v + sp->crr * sp->mass * 9.81f) / sp->mass + drag_s * clampf(v / 12.0f, 0, 1) + (c->offroad ? 0.035f * v : 0);
     if (c->gear >= 0 && throttle < 0.05f && v > 3) resist += 0.7f; /* frein moteur */
     vf += a_eng * dt;
-    if (rev > 0.1f && vf > -9) vf -= 4.5f * rev * dt;
+    if (rev > 0.1f && vf > -9 && !in->handbrake) vf -= 4.5f * rev * dt;
     float dec = (a_br + resist) * dt;
     if (fabsf(vf) <= dec) { if (a_eng * dt < dec && rev < 0.1f) vf = 0; else vf -= (vf > 0 ? 1 : -1) * dec * 0.5f; }
     else vf -= (vf > 0 ? 1 : -1) * dec;
@@ -141,17 +144,16 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
     /* pente */
     float ya = track_point(t, c->s + 3, 0).y, yb = track_point(t, c->s - 3, 0).y;
     float slope = (ya - yb) / 6.0f * (fx * g->t.x + fz * g->t.z);
-    if (v > 0.5f || throttle > 0) vf -= 9.81f * slope * 0.55f * dt;
+    if ((v > 0.5f || throttle > 0) && !in->handbrake) vf -= 9.81f * slope * 0.55f * dt;
 
     /* latéral */
     float bu = clampf(a_br / (A + 0.1f), 0, 1);
     float lat_av = A * sqrtf(1 - 0.5f * bu * bu);
     float rear = 1.0f, boost = 0;
     if (locked) { lat_av *= 0.5f; r_dem *= 0.42f; }
-    if (in->handbrake && v > 5) { rear = 0.36f; r_dem *= 1.55f; vf -= (vf > 0 ? 1 : -1) * 4.0f * dt; }
-    if (c->spinning && v > 2) {
-        if (sp->drive == DRIVE_RWD) { rear = rear < 0.62f ? rear : 0.62f; boost = steer * 0.75f; }
-        else if (sp->drive == DRIVE_FWD) r_dem *= 0.68f;
+    if (in->handbrake) {
+        if (v > 5) { rear = 0.36f; r_dem *= 1.55f; vf -= (vf > 0 ? 1 : -1) * 9.0f * dt; }
+        else { vf -= (vf > 0 ? 1 : -1) * 14.0f * dt; if (fabsf(vf) < 0.6f) { vf = 0; vl = 0; } }
     }
     if (!aids->tcs && sp->drive == DRIVE_RWD && throttle > 0.8f && fabsf(steer) > 0.55f && vf > 4 && vf < 34) {
         float k = clampf(sp->power / sp->mass / 260.0f, 0, 1.2f);
