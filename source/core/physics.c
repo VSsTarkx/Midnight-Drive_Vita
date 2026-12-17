@@ -73,7 +73,7 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
         }
     }
 
-       /* marche arrière */
+        /* marcha a re */
     if (c->gear >= 0 && in->brake > 0.4f && vf < 0.25f && in->throttle < 0.1f) {
         if (vf > 0.0f) vf = 0.0f;
         c->gear = -1;
@@ -91,17 +91,18 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
         }
     }
 
-    /* direction */
-    float rate = 8.5f * dt;
+    /* direcao */
+    float rate = (fabsf(in->steer) < 0.05f ? 14.0f : 11.5f) * dt;
     c->steer_vis += clampf(in->steer - c->steer_vis, -rate, rate);
     float steer = c->steer_vis;
     float av = fabsf(vf);
-    float rmax = av * 0.29f, rgrip = A * 1.12f / (av > 4 ? av : 4);
+    float eff_v = av > 38.0f ? 38.0f + (av - 38.0f) * 0.35f : (av > 4.0f ? av : 4.0f);
+    float rmax = av * 0.32f, rgrip = A * 1.32f / eff_v;
     if (rgrip < rmax) rmax = rgrip;
     float r_dem = steer * rmax * (vf >= 0 ? 1 : -1);
     if (aids->steer_aid && vf > 3) {
-        /* vise un point de la trajectoire devant la voiture ; sans action du joueur,
-           l'aide conduit seule, et elle s'efface à mesure qu'il braque */
+        /* mira um ponto da trajetoria a frente do carro; sem acao do jogador,
+           a ajuda guia sozinha e vai cedendo conforme ele vira */
         float Ld = 6 + 0.30f * vf;
         V3 tp = track_point(t, c->s + Ld, track_line(t, c->s + Ld) * 0.80f);
         float dx = tp.x - c->pos.x, dz = tp.z - c->pos.z;
@@ -134,19 +135,19 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
         }
     }
     float resist = (sp->cd * v * v + sp->crr * sp->mass * 9.81f) / sp->mass + drag_s * clampf(v / 12.0f, 0, 1) + (c->offroad ? 0.035f * v : 0);
-    if (c->gear >= 0 && throttle < 0.05f && v > 3) resist += 0.7f; /* frein moteur */
+    if (c->gear >= 0 && throttle < 0.05f && v > 3) resist += 0.7f; /* freio motor */
     vf += a_eng * dt;
     if (rev > 0.1f && vf > -9 && !in->handbrake) vf -= 4.5f * rev * dt;
     float dec = (a_br + resist) * dt;
     if (fabsf(vf) <= dec) { if (a_eng * dt < dec && rev < 0.1f) vf = 0; else vf -= (vf > 0 ? 1 : -1) * dec * 0.5f; }
     else vf -= (vf > 0 ? 1 : -1) * dec;
 
-    /* pente */
+    /* inclinacao */
     float ya = track_point(t, c->s + 3, 0).y, yb = track_point(t, c->s - 3, 0).y;
     float slope = (ya - yb) / 6.0f * (fx * g->t.x + fz * g->t.z);
     if ((v > 0.5f || throttle > 0) && !in->handbrake) vf -= 9.81f * slope * 0.55f * dt;
 
-    /* latéral */
+    /* lateral */
     float bu = clampf(a_br / (A + 0.1f), 0, 1);
     float lat_av = A * sqrtf(1 - 0.5f * bu * bu);
     float rear = 1.0f, boost = 0;
@@ -154,6 +155,10 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
     if (in->handbrake) {
         if (v > 5) { rear = 0.36f; r_dem *= 1.55f; vf -= (vf > 0 ? 1 : -1) * 9.0f * dt; }
         else { vf -= (vf > 0 ? 1 : -1) * 14.0f * dt; if (fabsf(vf) < 0.6f) { vf = 0; vl = 0; } }
+    }
+    if (c->spinning && v > 2) {
+        if (sp->drive == DRIVE_RWD) { rear = rear < 0.62f ? rear : 0.62f; boost = steer * 0.75f; }
+        else if (sp->drive == DRIVE_FWD) r_dem *= 0.68f;
     }
     if (!aids->tcs && sp->drive == DRIVE_RWD && throttle > 0.8f && fabsf(steer) > 0.55f && vf > 4 && vf < 34) {
         float k = clampf(sp->power / sp->mass / 260.0f, 0, 1.2f);
@@ -172,8 +177,8 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
     } else if (fabsf(beta) > 0.10f && v > 6) {
         r_t += beta * (throttle > 0.6f && sp->drive == DRIVE_RWD ? -0.55f : 0.9f);
     }
-    r_t = clampf(r_t, -2.6f, 2.6f);
-    c->yaw_rate += (r_t - c->yaw_rate) * clampf(dt * 11, 0, 1);
+    r_t = clampf(r_t, -3.1f, 3.1f);
+    c->yaw_rate += (r_t - c->yaw_rate) * clampf(dt * 16.5f, 0, 1);
     if (v < 0.4f) c->yaw_rate = 0;
 
     float wx = fx * vf + rx * vl, wz = fz * vf + rz * vl;
@@ -181,8 +186,9 @@ void car_step(Car *c, const CarSpec *sp, const Track *t, const Controls *in, con
     fx = sinf(c->yaw); fz = cosf(c->yaw); rx = -fz; rz = fx;
     vf = wx * fx + wz * fz; vl = wx * rx + wz * rz;
     float sp2 = vf * vf + vl * vl;
-    float dv = lat_av * rear * dt;
+    float dv = lat_av * 1.18f * rear * dt;
     vl -= clampf(vl, -dv, dv);
+
     float rec = sp2 - vl * vl;
     if (rec > vf * vf) {
         float nv = sqrtf(rec) * (vf >= 0 ? 1 : -1);
