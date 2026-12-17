@@ -7,6 +7,9 @@
 #include "music.h"
 #include "lang.h"
 
+void p_set_perf_mode(int mode);
+
+
 typedef enum {
     ST_TITLE, ST_MAIN, ST_TRACKSEL, ST_CARSEL, ST_SETUP, ST_AIDS, ST_OPTIONS, ST_HELP,
     ST_CAREER, ST_DEALER, ST_GARAGE, ST_TUNING, ST_CHAMPS, ST_CHAMP, ST_CHAMPEND, ST_LICENCES,
@@ -412,7 +415,7 @@ static void build_menu(void)
         add(tr(STR_CAREER), NULL);
         add(tr(STR_TIME_TRIAL), NULL);
         add(tr(STR_OPTIONS), NULL);
-        add(tr(STR_CONTROLS), NULL);
+        //add(tr(STR_CONTROLS), NULL);
         add(tr(STR_QUIT), NULL);
         G.hint = tr(STR_CONFIRM);
         break;
@@ -479,10 +482,11 @@ static void build_menu(void)
         add(tr(STR_SOUND), p_audio_ok() ? yesno(s->sound) : tr(STR_UNAVAILABLE));
         add(tr(STR_MENU_MUSIC), yesno(s->music));
         snprintf(b, sizeof b, "%d", s->volume); add(tr(STR_MUSIC_VOL), b);
+        adj("Desempenho", (s->perf_mode & 1) ? "30 FPS (Nativo)" : "60 FPS (720x408)");
         if (music_import_pending() > 0) { snprintf(b, sizeof b, "%d ...", music_import_pending()); add(tr(STR_IMPORT_MP3), b); }
         else { snprintf(b, sizeof b, music_mp3_count() == 1 ? tr(STR_MP3_READY_ONE) : tr(STR_MP3_READY_MANY), music_mp3_count()); add(tr(STR_IMPORT_MP3), b); }
-        add(tr(STR_DELETE_MP3), G.confirm == 8 ? "!" : "");
-        add(tr(STR_ERASE_SAVE), G.confirm == 9 ? "!" : "");
+        add(tr(STR_DELETE_MP3), G.confirm == 9 ? "!" : "");
+        add(tr(STR_ERASE_SAVE), G.confirm == 10 ? "!" : "");
         break;
     case ST_FILES:
         G.title = tr(STR_CHOOSE_MP3);
@@ -725,9 +729,9 @@ static void handle_menu(int ev)
         }
         else if (cur == 2) { G.cursor[ST_CAREER] = 0; go(ST_CAREER); }
         else if (cur == 4) go(ST_OPTIONS);
-        else if (cur == 5) go(ST_HELP);
         else G.quit = 1;
         break;
+
     case ST_TRACKSEL:
         if (ev == EV_BACK) { beep_back(); go_main(); }
         else if (ev == EV_OK) {
@@ -771,7 +775,7 @@ static void handle_menu(int ev)
         else if (ev == EV_OK && cur == 7) { Aids a = { 1, 1, 1, 1, 1, 1, 1 }; s->aids = a; toast("Todas as ajudas ativadas"); }
         else if (ev == EV_OK && cur == 8) { Aids a = { 0, 0, 0, 0, 0, 0, 0 }; s->aids = a; toast("Todas as ajudas desativadas"); }
         break;
-       case ST_OPTIONS:
+    case ST_OPTIONS:
         if (ev == EV_BACK) { beep_back(); store(); go_main(); break; }
         if (cur == 0) { lang_set((cur_lang + (ev == EV_LEFT ? LANG_COUNT - 1 : 1)) % LANG_COUNT); beep_move(); }
         else if (cur == 1 && ev == EV_OK) { beep_ok(); G.aids_back = ST_OPTIONS; go(ST_AIDS); }
@@ -780,23 +784,24 @@ static void handle_menu(int ev)
         else if (cur == 4) { s->sound = !s->sound; beep_move(); }
         else if (cur == 5) { s->music = !s->music; beep_move(); }
         else if (cur == 6) { s->volume = (uint8_t)cycle(s->volume, d, 11); beep_move(); }
-        else if (cur == 7 && ev == EV_OK) {
+        else if (cur == 7) { s->perf_mode = (uint8_t)!(s->perf_mode & 1); p_set_perf_mode(s->perf_mode); store(); beep_move(); }
+        else if (cur == 8 && ev == EV_OK) {
             beep_ok();
             if (!G.fb_dir[0]) snprintf(G.fb_dir, sizeof G.fb_dir, "%s", p_sd_root());
             files_enter(G.fb_dir);
             go(ST_FILES);
         }
-                else if (cur == 8 && ev == EV_OK) {
+        else if (cur == 9 && ev == EV_OK) {
             if (music_mp3_count() == 0) { beep_no(); toast("Nenhuma musica importada"); }
-            else if (G.confirm != 8) { G.confirm = 8; beep_no(); toast("Suas musicas importadas serao apagadas (nao os originais)"); }
+            else if (G.confirm != 9) { G.confirm = 9; beep_no(); toast("Suas musicas importadas serao apagadas (nao os originais)"); }
             else { while (music_mp3_count() > 0 && music_mp3_delete(0)) {} G.confirm = -1; toast("Musicas importadas apagadas"); }
         }
-        else if (cur == 9 && ev == EV_OK) {
-            if (G.confirm != 9) { G.confirm = 9; beep_no(); toast("Carreira e recordes serao apagados"); }
+        else if (cur == 10 && ev == EV_OK) {
+            if (G.confirm != 10) { G.confirm = 10; beep_no(); toast("Carreira e recordes serao apagados"); }
             else {
                 save_default(s);
                 for (int i = 0; i < NTRACKS; i++) { char path[256]; ghost_path(path, sizeof path, i); remove(path); }
-                store(); G.confirm = -1; toast("Progresso apagado");
+                store(); p_set_perf_mode(s->perf_mode); G.confirm = -1; toast("Progresso apagado");
             }
         }
         break;
@@ -1607,6 +1612,8 @@ void game_init(void)
     memset(&G, 0, sizeof G);
     tex_init();
     save_load(&G.save);
+    p_set_perf_mode(G.save.perf_mode);
+
     {   /* logo : image brute 512x256 RGBA livrée avec le jeu */
         char path[300];
         snprintf(path, sizeof path, "%slogo.bin", p_data_dir());
