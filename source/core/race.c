@@ -695,7 +695,7 @@ static void near_miss(Race *r)
     r->hw_near++;
     if (r->hw_combo > r->hw_combo_max) r->hw_combo_max = r->hw_combo;
     char b[48];
-    snprintf(b, sizeof b, "FRÔLEMENT x%d   +%d", r->hw_combo, pts);
+    snprintf(b, sizeof b, "FINA x%d   +%d", r->hw_combo, pts);
     message(r, b, r->hw_combo >= 4 ? GOLD : GREEN, 1.3f);
     p_audio_beep(880 + 110.0f * r->hw_combo, 0.08f, 0.35f);
 }
@@ -917,7 +917,7 @@ void race_camera(Race *r, float dt)
     float fx = sinf(yaw), fz = cosf(yaw);
     if (r->rear_view) { fx = -fx; fz = -fz; }
     float shk = r->shake * sinf(r->time * 83.0f) * 0.35f;
-    r->fov = 60 + clampf(v / 90.0f, 0, 1) * 9;
+    r->fov = 60 + clampf(v / 78.0f, 0, 1) * 9;
     if (r->cam <= 1) {
         float dist = (r->cam ? 8.8f : 6.0f) + (m->len - 4.0f) * 0.5f, h = r->cam ? 3.3f : 2.15f;
         V3 eye = v3(p->pos.x - fx * dist, p->pos.y + h, p->pos.z - fz * dist);
@@ -1059,7 +1059,7 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     for (int i = 1; i < r->ncars; i++) {
         const Racer *c = &r->car[i];
         float dx = c->pos.x - r->eye.x, dz = c->pos.z - r->eye.z;
-        if (dx * dx + dz * dz > 260 * 260) continue;
+        if (dx * dx + dz * dz > 190 * 190) continue;
         draw_car(&c->gfx, &view, c->pos, c->yaw, c->pitch, c->roll, c->steer_vis, c->wheel_angle, tint, 0);
     }
     if (r->set.mode == RM_HIGHWAY)
@@ -1067,7 +1067,7 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
             const Vehicle *v = &r->traffic[i];
             if (!v->active) continue;
             float dx = v->pos.x - r->eye.x, dz = v->pos.z - r->eye.z;
-            if (dx * dx + dz * dz > 430 * 430) continue;
+            if (dx * dx + dz * dz > 340 * 340) continue;
             draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
         }
     const Car *p = &r->phys;
