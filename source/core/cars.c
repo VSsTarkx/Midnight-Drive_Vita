@@ -171,12 +171,13 @@ static float body_w_at(const Station *st, int n, float z)
 }
 
 /* bande de couleur sur les deux flancs, de z0 à z1, entre les hauteurs ya et yb (limitées à la caisse) */
+/* bande de couleur sur les deux flancs, de z0 à z1, entre les hauteurs ya et yb (limitées à la caisse) */
 static void flank_band(Builder *b, const Station *st, int n, float z0, float z1, float ya, float yb, uint32_t col)
 {
     for (int i = 0; i + 1 < n; i++) {
         float za = z0 > st[i].z ? z0 : st[i].z, zb = z1 < st[i + 1].z ? z1 : st[i + 1].z;
         if (zb <= za) continue;
-        float wa = body_w_at(st, n, za) + 0.012f, wb2 = body_w_at(st, n, zb) + 0.012f;
+        float wa = body_w_at(st, n, za) + 0.028f, wb2 = body_w_at(st, n, zb) + 0.028f;
         float ma = body_h_at(st, n, za) * 0.78f, mb = body_h_at(st, n, zb) * 0.78f;
         float a1 = yb < ma ? yb : ma, b1 = yb < mb ? yb : mb;
         if (a1 <= ya || b1 <= ya) continue;
@@ -212,7 +213,7 @@ static void side_img(Builder *b, int s, float x, float zc, float ox, float w, fl
 static void top_img(Builder *b, const Station *st, float xc, float zc, float hw, float hh, TexRect r, uint32_t tint)
 {
     float za = zc - hh, zb = zc + hh;
-    float ya = body_h_at(st, 6, za) + 0.014f, yb = body_h_at(st, 6, zb) + 0.014f;
+    float ya = body_h_at(st, 6, za) + 0.032f, yb = body_h_at(st, 6, zb) + 0.032f;
     b_quad_uv(b, v3(xc + hw, ya, za), v3(xc - hw, ya, za), v3(xc - hw, yb, zb), v3(xc + hw, yb, zb), tex_flipv(r), tint);
 }
 
@@ -312,21 +313,23 @@ static void build_body(Builder *b, int m, uint32_t col, int look)
     }
 
     /* portières (et disque de course sur les voitures de compétition) */
+       /* portières (et disque de course sur les voitures de compétition) */
     float zd0_ = 0, zd1_ = 0;
     {
         TexRect td = tex_flipv(tex_rect(TX_DOOR)), tro = tex_flipv(tex_rect(TX_ROUNDEL));
         float zd0 = zf - 0.03f * L, zd1 = zf - 0.31f * L; zd0_ = zd0; zd1_ = zd1;
-        float dy0 = 0.44f, dy1 = belt * 0.76f, xx = W * 0.97f + 0.012f;
+        float dy0 = 0.44f, dy1 = belt * 0.76f, xx = W * 0.97f + 0.026f;
         for (int s = -1; s <= 1; s += 2) {
             float x = s * xx;
             b_quad_uv(b, v3(x, dy0, zd0), v3(x, dy0, zd1), v3(x, dy1, zd1), v3(x, dy1, zd0), td, WHITE);
             if (c->style == 2 || c->style == 4 || lv) {
-                float zm = (zd0 + zd1) * 0.5f + 0.12f, ym = (dy0 + dy1) * 0.5f, rr2 = 0.15f, x2 = x + s * 0.004f;
+                float zm = (zd0 + zd1) * 0.5f + 0.12f, ym = (dy0 + dy1) * 0.5f, rr2 = 0.15f, x2 = x + s * 0.016f;
                 b_quad_uv(b, v3(x2, ym - rr2, zm + rr2), v3(x2, ym - rr2, zm - rr2), v3(x2, ym + rr2, zm - rr2), v3(x2, ym + rr2, zm + rr2), tro, WHITE);
-                side_number(b, s, x + s * 0.008f, zm, ym, lv ? lv->num : 7, rr2 * 1.25f, RGB(20, 20, 26));
+                side_number(b, s, x + s * 0.032f, zm, ym, lv ? lv->num : 7, rr2 * 1.25f, RGB(20, 20, 26));
             }
         }
     }
+ 
     if (lv) {
         /* bandes, sponsors et numéro de capot */
         uint32_t c1 = lv->c1, c2 = lv->c2, white = RGB(245, 245, 248);
