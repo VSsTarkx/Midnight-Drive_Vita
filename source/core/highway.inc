@@ -302,11 +302,17 @@ static void hw_road(Builder *b, const HwCtx *X, int i)
     float xl1 = (h->flags & SF_G) ? g->xl : h->xl, xr1 = (h->flags & SF_G) ? g->xr : h->xr;
     float el0 = g->w + g->xl, er0 = g->w + g->xr, el1 = h->w + xl1, er1 = h->w + xr1;
 
-    if (!g->tun) {
+       if (!g->tun) {
         for (int side = -1; side <= 1; side += 2) {
             const int open = (g->flags & (side < 0 ? SF_OPENL : SF_OPENR)) != 0;
             float E0 = side < 0 ? el0 : er0, E1 = side < 0 ? el1 : er1;
-            float W0 = open ? E0 : (side < 0 ? g->wl : g->wr), W1 = open ? E1 : (side < 0 ? h->wl : h->wr);
+            float W0 = side < 0 ? g->wl : g->wr, W1 = side < 0 ? h->wl : h->wr;
+            if (open) {
+                float gapW0 = E0 + (side < 0 ? g->sl : g->sr) + 1.5f;
+                float gapW1 = E1 + (side < 0 ? h->sl : h->sr) + 1.5f;
+                strip(b, T, i, side * E0, side * gapW0, side * E1, side * gapW1, -0.025f, ((g->gid / 4) & 1) ? Z->grass : Z->grass2);
+                continue;
+            }
             float S0 = side < 0 ? g->sl : g->sr, S1 = side < 0 ? h->sl : h->sr;
             if (S0 + S1 > 0.5f) {
                 V3 p0 = gat(T, i, side * W0, g->c.y - 0.03f), p1 = gat(T, i + 1, side * W1, h->c.y - 0.03f);
