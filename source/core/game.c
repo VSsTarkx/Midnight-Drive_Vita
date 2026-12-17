@@ -999,13 +999,13 @@ static void run_race(const Input *in, float dt, int controls)
         }
         r->rear_view = (in->held & K_DOWN) && !r->tv;
     } else r->rear_view = 0;
-    G.acc += dt;
-    if (G.acc > 0.1f) G.acc = 0.1f;
-    while (G.acc >= 1.0f / 60 - 0.0015f) {
-        c.shift_up = G.shift_up; c.shift_down = G.shift_down;
-        race_step(r, &c, &G.save.aids, 1.0f / 60);
-        G.shift_up = G.shift_down = 0;
-        G.acc -= 1.0f / 60;
+     G.acc += dt;
+    if (G.acc > 0.034f) G.acc = 0.034f;
+    if (G.acc >= 1.0f / 60 - 0.0015f) {
+    c.shift_up = G.shift_up; c.shift_down = G.shift_down;
+    race_step(r, &c, &G.save.aids, 1.0f / 60);
+    G.shift_up = G.shift_down = 0;
+    G.acc -= 1.0f / 60;
     }
     if (G.acc < 0) G.acc = 0;
 }
