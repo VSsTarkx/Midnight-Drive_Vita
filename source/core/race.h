@@ -111,6 +111,7 @@ typedef struct {
     int hw_score, hw_near, hw_combo, hw_combo_max, hw_crashes, hw_near_pts;
     float hw_dist, hw_time, hw_top, hw_combo_t, hw_speed_pts;
     int hw_swaps;                    /* nombre de changements de branche déjà traités (autoroute procédurale) */
+    uint16_t trophy_mask;
 } Race;
 
 void race_start(Race *r, const RaceSetup *set, Track *track);
