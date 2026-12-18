@@ -4,12 +4,12 @@
 #include "race.h"
 
 const LicenceDef licences[NLICENCES] = {
-    { "B-1  Départ et freinage", "Accélérez puis arrêtez-vous dans la zone verte", 0, 0, 1, 10, 255, 32, 1.30f, 2000 },
-    { "B-2  Premiers virages", "Atteignez l'arrivée sans sortir de la piste", 0, 0, 0, 200, 460, 0, 1.20f, 2000 },
-    { "A-1  Enchaînement", "Traversez la forêt avant la fin du temps", 1, 1, 0, 40, 780, 0, 1.15f, 5000 },
-    { "A-2  Gros freinage", "Pleine vitesse puis arrêt dans la zone verte", 3, 3, 1, 20, 400, 24, 1.20f, 5000 },
-    { "S-1  Col du Lynx", "Montée sur la neige : soyez précis", 4, 3, 0, 20, 950, 0, 1.12f, 10000 },
-    { "S-2  Tour parfait", "Un tour complet de Néon City", 5, 6, 0, 0, -1, 0, 1.12f, 10000 },
+    { "B-1  Arrancada e frenagem", "Acelere e pare dentro da zona verde", 0, 0, 1, 10, 255, 32, 1.30f, 2000 },
+    { "B-2  Primeiras curvas", "Chegue ao final sem sair da pista", 0, 0, 0, 200, 460, 0, 1.20f, 2000 },
+    { "A-1  Sequencia de curvas", "Atravesse a floresta antes do tempo acabar", 1, 1, 0, 40, 780, 0, 1.15f, 5000 },
+    { "A-2  Frenagem forte", "Velocidade maxima e parada na zona verde", 3, 3, 1, 20, 400, 24, 1.20f, 5000 },
+    { "S-1  Passo do Lince", "Subida na neve: seja preciso", 4, 3, 0, 20, 950, 0, 1.12f, 10000 },
+    { "S-2  Volta perfeita", "Uma volta completa em Neon City", 5, 6, 0, 0, -1, 0, 1.12f, 10000 },
 };
 
 static float hashr(int a)
@@ -419,10 +419,10 @@ static void finish_lap(Race *r)
     me->laps_done++;
     int valid = r->lap_valid;
     int best = valid && (r->best_lap <= 0 || lap < r->best_lap);
-    if (r->set.mode == RM_TIME) {
+       if (r->set.mode == RM_TIME) {
         Ghost *rec = r->ghost_rec;
-        if (!valid) message(r, "Tour non valide", ACCENT, 2.5f);
-        else if (best) message(r, "Meilleur tour !", GOLD, 2.5f);
+        if (!valid) message(r, "Volta invalida", ACCENT, 2.5f);
+        else if (best) message(r, "Melhor volta!", GOLD, 2.5f);
         if (valid && rec && rec->nframes > 0) {
             uint32_t ms = (uint32_t)(lap * 1000 + 0.5f);
             if (!r->has_ghost || ms < r->ghost_best->ms) {
@@ -433,7 +433,7 @@ static void finish_lap(Race *r)
                 car_gfx_build(&r->car[1].gfx, rec->model, rec->paint);
                 ghost_save(r->ghost_best, r->set.track);
                 r->new_record = 1;
-                message(r, "NOUVEAU RECORD !", GOLD, 3.0f);
+                message(r, "NOVO RECORDE!", GOLD, 3.0f);
             }
         }
         if (rec) rec->nframes = 0;
@@ -446,11 +446,12 @@ static void finish_lap(Race *r)
             me->finish_time = r->time;
             r->over = 1;
             r->tv = 1;
-            message(r, "ARRIVÉE !", GOLD, 3.0f);
+            message(r, "CHEGADA!", GOLD, 3.0f);
             p_audio_beep(1320, 0.5f, 0.5f);
-        } else if (me->laps_done == r->laps - 1) { message(r, "Dernier tour !", GOLD, 2.2f); p_audio_beep(990, 0.2f, 0.4f); }
-        else if (best && me->laps_done > 1) message(r, "Meilleur tour !", CYAN, 2.0f);
+        } else if (me->laps_done == r->laps - 1) { message(r, "Ultima volta!", GOLD, 2.2f); p_audio_beep(990, 0.2f, 0.4f); }
+        else if (best && me->laps_done > 1) message(r, "Melhor volta!", CYAN, 2.0f);
     }
+
     r->lap_valid = 1;
     r->offtime = 0;
 }
@@ -484,18 +485,18 @@ static void licence_check(Race *r, float dt)
     if (r->lic_result) return;
     float d = r->car[0].dist, len = l->len < 0 ? r->track->length : l->len;
     float v = sqrtf(p->vx * p->vx + p->vz * p->vz);
-    if (p->offroad) r->offtotal += dt;
-    if (r->offtotal > 1.0f) { r->lic_result = 2; r->lic_reason = "Sortie de piste"; }
-    else if (p->wall_hit > 5) { r->lic_result = 2; r->lic_reason = "Choc contre la barrière"; }
-    else if (r->time > r->lic_limit) { r->lic_result = 2; r->lic_reason = "Temps dépassé"; }
+       if (p->offroad) r->offtotal += dt;
+    if (r->offtotal > 1.0f) { r->lic_result = 2; r->lic_reason = "Saiu da pista"; }
+    else if (p->wall_hit > 5) { r->lic_result = 2; r->lic_reason = "Batida na barreira"; }
+    else if (r->time > r->lic_limit) { r->lic_result = 2; r->lic_reason = "Tempo esgotado"; }
     else if (l->stop) {
-        if (d > len + l->zone + 1) { r->lic_result = 2; r->lic_reason = "Zone dépassée"; }
+        if (d > len + l->zone + 1) { r->lic_result = 2; r->lic_reason = "Passou da zona"; }
         else if (d >= len && v < 0.7f) r->lic_result = 1;
     } else if (d >= len) r->lic_result = 1;
     if (r->lic_result) {
         r->lic_time = r->time;
         r->over = 1;
-        message(r, r->lic_result == 1 ? "RÉUSSI !" : "ÉCHEC", r->lic_result == 1 ? GREEN : ACCENT, 5);
+        message(r, r->lic_result == 1 ? "APROVADO!" : "REPROVADO", r->lic_result == 1 ? GREEN : ACCENT, 5);
         p_audio_beep(r->lic_result == 1 ? 1320 : 220, 0.4f, 0.5f);
     }
 }
@@ -755,10 +756,10 @@ static void collide_traffic(Race *r, float dt)
             a->s = track_wrap(t, a->s - os);
             r->shake = 0.15f;
         }
-        if (fresh) {
+            if (fresh) {
             r->hw_crashes++;
             r->hw_combo = 0; r->hw_combo_t = 0;
-            message(r, "CHOC !", ACCENT, 1.5f);
+            message(r, "BATIDA!", ACCENT, 1.5f);
         }
         a->cool = 1.2f;
     }
@@ -796,9 +797,9 @@ void race_step(Race *r, const Controls *in, const Aids *aids, float dt)
         int before = (int)r->countdown;
         r->countdown -= dt;
         if ((int)r->countdown != before && r->countdown > 0 && before <= 3) p_audio_beep(660, 0.15f, 0.5f);
-        if (r->countdown <= 0) {
+                if (r->countdown <= 0) {
             r->started = 1;
-            if (r->set.mode != RM_DEMO) { p_audio_beep(1320, 0.45f, 0.55f); message(r, "PARTEZ !", GREEN, 1.2f); }
+            if (r->set.mode != RM_DEMO) { p_audio_beep(1320, 0.45f, 0.55f); message(r, "VAI!", GREEN, 1.2f); }
         } else {
             if (before == 3 && (int)r->countdown == 3) p_audio_beep(660, 0.15f, 0.5f);
             float rev = p->rpm + ((0.15f + 0.8f * in->throttle) - p->rpm) * clampf(dt * 7, 0, 1);
@@ -858,9 +859,9 @@ void race_step(Race *r, const Controls *in, const Aids *aids, float dt)
         const Seg *g = &t->seg[p->seg];
         if (fabsf(p->lat) > g->w + 2.3f) {
             r->offtime += dt;
-            if (r->offtime > 0.35f && r->lap_valid && r->set.mode == RM_TIME && r->next_line > 0) {
+                       if (r->offtime > 0.35f && r->lap_valid && r->set.mode == RM_TIME && r->next_line > 0) {
                 r->lap_valid = 0;
-                message(r, "Tour non valide (hors piste)", ACCENT, 2.0f);
+                message(r, "Volta invalida (fora da pista)", ACCENT, 2.0f);
             }
         }
         float along = p->vx * g->t.x + p->vz * g->t.z;
