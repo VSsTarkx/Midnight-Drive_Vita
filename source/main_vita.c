@@ -109,7 +109,7 @@ void p_mode3d(float fovy, float znear, float zfar, float eye) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
-void p_fog(uint32_t col, float start, float end) {
+void p_fog(float start, float end, uint32_t col) {
     if (end <= start) {
         glDisable(GL_FOG);
         return;
@@ -126,7 +126,6 @@ void p_fog(uint32_t col, float start, float end) {
     };
     glFogfv(GL_FOG_COLOR, c);
 }
-
 void p_mode2d(void) {
     glDisable(GL_FOG);
 
