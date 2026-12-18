@@ -4,7 +4,7 @@
 
 /* 0..5 : circuits d'origine ; 6..11 : circuits inspirés de circuits célèbres ; 12..13 : autoroutes infinies */
 #define NCIRCUITS 12
-#define NHIGHWAYS 2
+#define NHIGHWAYS 4
 #define NTRACKS (NCIRCUITS + NHIGHWAYS)
 #define MAX_SEG 1500
 
