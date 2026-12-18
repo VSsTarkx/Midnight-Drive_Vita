@@ -50,7 +50,8 @@ target_link_libraries(${PROJECT_NAME}
   stdc++
   m
 )
-target_link_options(${PROJECT_NAME} PRIVATE -Wl,-q -Wl,-z,max-page-size=0x10000 -Wl,-z,common-page-size=0x10000)
+target_compile_options(${PROJECT_NAME} PRIVATE -Os -ffunction-sections -fdata-sections)
+target_link_options(${PROJECT_NAME} PRIVATE -Wl,-q -Wl,--gc-sections)
 
 vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME} UNSAFE)
 
