@@ -918,7 +918,8 @@ void race_camera(Race *r, float dt)
     float fx = sinf(yaw), fz = cosf(yaw);
     if (r->rear_view) { fx = -fx; fz = -fz; }
     float shk = r->shake * sinf(r->time * 83.0f) * 0.35f;
-    r->fov = 60 + clampf(v / 78.0f, 0, 1) * 9;
+    float spd_k = clampf((v - 25.0f) / 65.0f, 0.0f, 1.0f);
+    r->fov = 58.0f + spd_k * 18.0f;
     if (r->cam <= 1) {
         float dist = (r->cam ? 8.8f : 6.0f) + (m->len - 4.0f) * 0.5f, h = r->cam ? 3.3f : 2.15f;
         V3 eye = v3(p->pos.x - fx * dist, p->pos.y + h, p->pos.z - fz * dist);
