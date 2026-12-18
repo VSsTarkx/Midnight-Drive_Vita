@@ -986,7 +986,7 @@ static void hw_init(Track *t, int id)
 {
     HwNet *N = calloc(1, sizeof *N);
     t->hw = N;
-    N->net = id - NCIRCUITS;
+    N->net = (id - NCIRCUITS) % 2;
     N->seed = 1234u + (unsigned)N->net * 77u + hw_seed_extra * 2654435761u;
     N->def = track_defs[id];
     t->def = &N->def;
