@@ -9,12 +9,12 @@
 #define HW_N 448              /* segments de l'anneau (2240 m) */
 #define HW_K 16               /* segments par bloc de maillage */
 #define HW_BEHIND 64          /* segments gardés derrière la voiture */
-#define HW_LOOK 132           /* segments générés devant la voiture (660 m) */
-#define HW_FORK_LEN 180       /* longueur des deux branches après G (900 m) */
+#define HW_LOOK 148           /* segmentos gerados a frente do carro (740 m) */
+#define HW_FORK_LEN 180       /* comprimento dos dois ramos apos G (900 m) */
 #define HW_ALT_N (HW_FORK_LEN + 3)
 #define HW_NCHUNK 64
-#define HW_BUILD_SEGS 3       /* segments construits par image */
-#define HW_MARGIN 9           /* segments d'avance nécessaires avant de construire un bloc */
+#define HW_BUILD_SEGS 8       /* segmentos construidos por frame (evita pista cortada a 300+ km/h) */
+#define HW_MARGIN 4           /* segmentos de margem antes de montar um bloco */
 #define HW_SIGN_A 100         /* portique d'annonce, en segments avant G */
 #define HW_SIGN_B 60
 #define HW_AUX_LEN 42         /* voie de sortie : segments avant G */
@@ -32,14 +32,14 @@ typedef struct {
 } HwZone;
 
 static const HwZone hw_zone[HW_NZONES] = {
-    { "Plaine", RGB(80,140,60), RGB(88,150,66), RGB(92,140,66), RGB(104,150,72), RGB(86,86,92), RGB(170,175,185), RGB(70,130,215), RGB(190,220,245), 200, 560, 0.8f, 7.5f, 2.5f, TH_AUTOBAHN, 0 },
-    { "Forêt", RGB(52,112,56), RGB(58,120,60), RGB(60,108,58), RGB(46,98,52), RGB(80,82,88), RGB(160,166,176), RGB(78,130,205), RGB(180,208,230), 150, 460, 0.8f, 6.5f, 2.5f, TH_FOREST, 0 },
-    { "Désert", RGB(206,172,112), RGB(214,181,122), RGB(196,158,100), RGB(202,164,106), RGB(96,92,92), RGB(190,184,176), RGB(92,150,228), RGB(238,214,170), 260, 700, 0.6f, 5.5f, 2.5f, TH_DESERT, 0 },
-    { "Côte", RGB(120,168,96), RGB(126,174,100), RGB(206,190,146), RGB(52,112,172), RGB(88,88,94), RGB(180,184,192), RGB(82,150,232), RGB(204,226,246), 220, 620, 3.8f, 9.5f, 2.5f, TH_COAST, 0 },
-    { "Montagne", RGB(96,140,88), RGB(104,150,96), RGB(134,138,128), RGB(120,148,108), RGB(84,86,92), RGB(170,174,182), RGB(60,118,214), RGB(198,224,246), 200, 600, 2.0f, 14.0f, 2.5f, TH_ALPINE, 0 },
-    { "Centre-ville de nuit", RGB(54,56,74), RGB(60,62,82), RGB(36,36,52), RGB(26,26,40), RGB(58,58,66), RGB(120,122,130), RGB(6,6,24), RGB(60,36,88), 160, 520, 8.0f, 14.5f, 1.5f, TH_TUNNEL, 1 },
-    { "Baie de nuit", RGB(30,36,60), RGB(34,40,66), RGB(40,42,60), RGB(12,22,52), RGB(56,58,68), RGB(110,114,126), RGB(8,10,38), RGB(74,50,112), 200, 600, 8.0f, 13.0f, 1.5f, TH_NIGHT, 1 },
-    { "Banlieue de nuit", RGB(44,50,66), RGB(48,54,72), RGB(34,36,50), RGB(28,30,42), RGB(60,60,68), RGB(116,118,128), RGB(10,8,34), RGB(66,44,100), 170, 540, 6.0f, 12.0f, 1.5f, TH_TUNNEL, 1 },
+    { "Planicie", RGB(80,140,60), RGB(88,150,66), RGB(92,140,66), RGB(104,150,72), RGB(86,86,92), RGB(170,175,185), RGB(70,130,215), RGB(190,220,245), 200, 560, 0.8f, 7.5f, 2.5f, TH_AUTOBAHN, 0 },
+    { "Floresta", RGB(52,112,56), RGB(58,120,60), RGB(60,108,58), RGB(46,98,52), RGB(80,82,88), RGB(160,166,176), RGB(78,130,205), RGB(180,208,230), 150, 460, 0.8f, 6.5f, 2.5f, TH_FOREST, 0 },
+    { "Deserto", RGB(206,172,112), RGB(214,181,122), RGB(196,158,100), RGB(202,164,106), RGB(96,92,92), RGB(190,184,176), RGB(92,150,228), RGB(238,214,170), 260, 700, 0.6f, 5.5f, 2.5f, TH_DESERT, 0 },
+    { "Costa", RGB(120,168,96), RGB(126,174,100), RGB(206,190,146), RGB(52,112,172), RGB(88,88,94), RGB(180,184,192), RGB(82,150,232), RGB(204,226,246), 220, 620, 3.8f, 9.5f, 2.5f, TH_COAST, 0 },
+    { "Montanha", RGB(96,140,88), RGB(104,150,96), RGB(134,138,128), RGB(120,148,108), RGB(84,86,92), RGB(170,174,182), RGB(60,118,214), RGB(198,224,246), 200, 600, 2.0f, 14.0f, 2.5f, TH_ALPINE, 0 },
+    { "Centro da cidade (noite)", RGB(54,56,74), RGB(60,62,82), RGB(36,36,52), RGB(26,26,40), RGB(58,58,66), RGB(120,122,130), RGB(6,6,24), RGB(60,36,88), 160, 520, 8.0f, 14.5f, 1.5f, TH_TUNNEL, 1 },
+    { "Baia (noite)", RGB(30,36,60), RGB(34,40,66), RGB(40,42,60), RGB(12,22,52), RGB(56,58,68), RGB(110,114,126), RGB(8,10,38), RGB(74,50,112), 200, 600, 8.0f, 13.0f, 1.5f, TH_NIGHT, 1 },
+    { "Suburbio (noite)", RGB(44,50,66), RGB(48,54,72), RGB(34,36,50), RGB(28,30,42), RGB(60,60,68), RGB(116,118,128), RGB(10,8,34), RGB(66,44,100), 170, 540, 6.0f, 12.0f, 1.5f, TH_TUNNEL, 1 },
 };
 static const signed char hw_net_zones[2][5] = { { Z_PLAIN, Z_FOREST, Z_DESERT, Z_COAST, Z_ALPINE }, { Z_CITY, Z_BAY, Z_SUBURB, -1, -1 } };
 
@@ -307,10 +307,12 @@ static void hw_road(Builder *b, const HwCtx *X, int i)
             const int open = (g->flags & (side < 0 ? SF_OPENL : SF_OPENR)) != 0;
             float E0 = side < 0 ? el0 : er0, E1 = side < 0 ? el1 : er1;
             float W0 = side < 0 ? g->wl : g->wr, W1 = side < 0 ? h->wl : h->wr;
-            if (open) {
-                float gapW0 = E0 + (side < 0 ? g->sl : g->sr) + 1.5f;
-                float gapW1 = E1 + (side < 0 ? h->sl : h->sr) + 1.5f;
-                strip(b, T, i, side * E0, side * gapW0, side * E1, side * gapW1, -0.025f, ((g->gid / 4) & 1) ? Z->grass : Z->grass2);
+               if (open) {
+                float gapW0 = E0 + 28.0f;
+                float gapW1 = E1 + 28.0f;
+                V3 p0 = gat(T, i, side * E0, g->c.y - 0.03f), p1 = gat(T, i + 1, side * E1, h->c.y - 0.03f);
+                V3 q0 = gat(T, i, side * gapW0, 0.0f), q1 = gat(T, i + 1, side * gapW1, 0.0f);
+                b_quad(b, p0, q0, q1, p1, ((g->gid / 4) & 1) ? Z->grass : Z->grass2);
                 continue;
             }
             float S0 = side < 0 ? g->sl : g->sr, S1 = side < 0 ? h->sl : h->sr;
@@ -654,9 +656,9 @@ static void hw_alt_begin(Track *t, HwNet *N)
     a->gid = f->G; a->rib = 1;
     a->force_dir = -f->side; a->force_left = 75; a->ramp = 1;
     a->tun_cool = 1 << 20; a->fork_cool = 1 << 20;
-    f->alt_len = 0;
+      f->alt_len = 0;
     N->anext = 1;
-    hw_alt_step(t, N);
+    for (int i = 0; i < 36; i++) hw_alt_step(t, N);
 }
 
 /* génère le segment suivant de l'anneau */
