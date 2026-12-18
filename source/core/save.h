@@ -36,7 +36,7 @@ typedef struct {
     uint8_t volume;                      /* 0..10 */
     uint8_t hw_track;                    /* dernière autoroute choisie (0 ou 1) */
     uint8_t perf_mode;                   /* 0 = 60 FPS (720x408), 1 = 30 FPS (960x544) */
-    uint8_t pad[2];
+    uint16_t trophies;                   /* 1 bit por trofeu (bits 0..15) */
     uint32_t hw_dist[NHIGHWAYS];         /* meilleure distance (m) */
     uint16_t hw_near[NHIGHWAYS];         /* plus de frôlements en une partie */
     uint32_t checksum;
