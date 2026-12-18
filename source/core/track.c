@@ -56,6 +56,12 @@ const TrackDef track_defs[NTRACKS] = {
       RGB(6,6,24), RGB(52,32,80), 100, 380, 0.82f, 0.8f, 0.5f, TH_NIGHT, TK_CIRCUIT },
 #include "tracks_circuits_defs.inc"
 #include "tracks_highway_defs.inc"
+    { "Autoestrada Chuva", "Rodovia infinita sob chuva", "Medio", NULL, 0, 2.5f, 22,
+      RGB(72,74,82), RGB(62,118,52), RGB(70,126,58), RGB(170,175,185), RGB(150,156,168), RGB(68,112,56), RGB(76,120,62),
+      RGB(64,82,110), RGB(145,160,178), 120, 420, 0.52f, 2.0f, 0.6f, TH_AUTOBAHN, TK_HIGHWAY },
+    { "Tempestade Noturna", "Rodovia noturna sob tempestade", "Dificil", NULL, 0, 1.5f, 18,
+      RGB(46,48,58), RGB(42,44,60), RGB(48,50,68), RGB(115,118,128), RGB(95,98,108), RGB(30,32,46), RGB(24,26,38),
+      RGB(8,10,24), RGB(46,38,72), 110, 390, 0.48f, 1.8f, 0.6f, TH_NIGHT, TK_HIGHWAY },
 };
 
 static float hashf(int a, int b)
