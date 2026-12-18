@@ -22,8 +22,6 @@
 
 #define VITA_W 960
 #define VITA_H 544
-#define PERF_W 720
-#define PERF_H 408
 
 struct Mesh {
     Vertex *v;
@@ -36,58 +34,7 @@ static GLuint img_tex[64];
 static int img_count = 0;
 static int cur_screen = SCR_TOP_LEFT;
 static bool pip_bottom = true;
-
-static int vita_perf_mode = 0; /* 0 = 60 FPS (720x408), 1 = 30 FPS (960x544) */
-static GLuint fbo_3d = 0, fbo_tex = 0, fbo_depth = 0;
-static bool in_3d_fbo = false;
-
-static void ensure_3d_fbo(void) {
-    if (fbo_3d) return;
-    glGenTextures(1, &fbo_tex);
-    glBindTexture(GL_TEXTURE_2D, fbo_tex);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, PERF_W, PERF_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
-
-    glGenRenderbuffers(1, &fbo_depth);
-    glBindRenderbuffer(GL_RENDERBUFFER, fbo_depth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, PERF_W, PERF_H);
-
-    glGenFramebuffers(1, &fbo_3d);
-    glBindFramebuffer(GL_FRAMEBUFFER, fbo_3d);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fbo_tex, 0);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, fbo_depth);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-}
-
-static void flush_3d_fbo(void) {
-    if (!in_3d_fbo) return;
-    in_3d_fbo = false;
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, VITA_W, VITA_H);
-    glDisable(GL_FOG);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-    glDisable(GL_BLEND);
-
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    glOrtho(0, VITA_W, VITA_H, 0, -1, 1);
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, fbo_tex);
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 1.0f); glVertex2f(0.0f, 0.0f);
-    glTexCoord2f(1.0f, 1.0f); glVertex2f((float)VITA_W, 0.0f);
-    glTexCoord2f(1.0f, 0.0f); glVertex2f((float)VITA_W, (float)VITA_H);
-    glTexCoord2f(0.0f, 0.0f); glVertex2f(0.0f, (float)VITA_H);
-    glEnd();
-}
+static int vita_perf_mode = 0; /* 0 = 60 FPS, 1 = 30 FPS */
 
 void p_set_perf_mode(int mode) {
     vita_perf_mode = mode & 1;
@@ -99,15 +46,12 @@ void p_set_perf_mode(int mode) {
 }
 
 void p_begin_frame(void) {
-    in_3d_fbo = false;
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, VITA_W, VITA_H);
     glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 void p_end_frame(void) {
-    flush_3d_fbo();
     if (vita_perf_mode == 1) {
         sceDisplayWaitVblankStartMulti(2);
     }
@@ -115,7 +59,6 @@ void p_end_frame(void) {
 }
 
 void p_target(int screen, uint32_t clear) {
-    flush_3d_fbo();
     cur_screen = screen;
     if (screen == SCR_TOP_RIGHT) return;
     if (screen == SCR_BOTTOM && !pip_bottom) return;
@@ -123,13 +66,10 @@ void p_target(int screen, uint32_t clear) {
     if (screen == SCR_BOTTOM) {
         int st = game_get_state();
         if (st == 0 || st == 1) {
-            /* Tela inicial e menu principal: centralizada abaixo do logo */
             glViewport(260, 4, 440, 220);
         } else if (st == 2 || st == 3 || st == 5 || st == 6 || st == 7) {
-            /* Selecao de pista, veiculo e garagem: canto inferior direito */
             glViewport(640, 12, 308, 220);
         } else {
-            /* Corrida e demais telas: canto inferior esquerdo */
             glViewport(12, 12, 288, 216);
         }
     } else {
@@ -138,7 +78,6 @@ void p_target(int screen, uint32_t clear) {
 
     if (clear) {
         if (screen == SCR_BOTTOM) {
-            /* Limpa apenas o depth buffer para manter o fundo do menu/mapa transparente */
             glClear(GL_DEPTH_BUFFER_BIT);
         } else {
             float r = (clear & 0xFF) / 255.0f;
@@ -153,20 +92,9 @@ void p_target(int screen, uint32_t clear) {
 
 void p_mode3d(float fovy, float znear, float zfar, float eye) {
     (void)eye;
-    int rw = VITA_W, rh = VITA_H;
-    if (vita_perf_mode == 0 && cur_screen == SCR_TOP_LEFT) {
-        ensure_3d_fbo();
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo_3d);
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_DEPTH_BUFFER_BIT);
-        rw = PERF_W;
-        rh = PERF_H;
-        in_3d_fbo = true;
-    }
-    glViewport(0, 0, rw, rh);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    float aspect = (float)rw / (float)rh;
+    float aspect = (cur_screen == SCR_BOTTOM) ? (4.0f / 3.0f) : ((float)VITA_W / (float)VITA_H);
     float top = znear * tanf(fovy * 0.0174532925f * 0.5f);
     float right = top * aspect;
     glFrustum(-right, right, -top, top, znear, zfar);
@@ -182,28 +110,9 @@ void p_mode3d(float fovy, float znear, float zfar, float eye) {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-void p_fog(float start, float end, uint32_t color) {
-    if (end <= start) {
-        glDisable(GL_FOG);
-        return;
-    }
-    float col[4] = {
-        (color & 0xFF) / 255.0f,
-        ((color >> 8) & 0xFF) / 255.0f,
-        ((color >> 16) & 0xFF) / 255.0f,
-        1.0f
-    };
-    glEnable(GL_FOG);
-    glFogi(GL_FOG_MODE, GL_LINEAR);
-    glFogf(GL_FOG_START, start);
-    glFogf(GL_FOG_END, end);
-    glFogfv(GL_FOG_COLOR, col);
-}
-
-//static GLuint font_tex = 0;
-
 void p_mode2d(void) {
-    flush_3d_fbo();
+    glDisable(GL_FOG);
+
     glDisable(GL_FOG);
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
