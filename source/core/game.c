@@ -1580,7 +1580,7 @@ static void render_top(float eye)
         backdrop("Midnight Drive");
         break;
     }
-            static int tr_sel = 0;
+               static int tr_sel = 0;
     if (G.st == ST_TROPHIES) {
         char b[64];
         d2_rect(0, 0, 400, 240, RGB(14, 16, 26));
