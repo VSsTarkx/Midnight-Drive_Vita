@@ -50,6 +50,7 @@ target_link_libraries(${PROJECT_NAME}
   stdc++
   m
 )
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-q -Wl,-z,max-page-size=0x1000")
 
 vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME} UNSAFE)
 
