@@ -443,6 +443,9 @@ static void finish_lap(Race *r)
         r->next_split = 0;
     }
     if (best) r->best_lap = lap;
+        if (r->new_record) r->trophy_mask |= (1u << 13);
+    if (r->set.mode != RM_TIME && r->set.mode != RM_DEMO && me->laps_done >= r->laps && race_player_rank(r) == 1)
+        r->trophy_mask |= (1u << 6);
     if (r->set.mode != RM_TIME && r->set.mode != RM_DEMO) {
         if (me->laps_done >= r->laps) {
             me->finished = 1;
@@ -497,6 +500,7 @@ static void licence_check(Race *r, float dt)
         else if (d >= len && v < 0.7f) r->lic_result = 1;
     } else if (d >= len) r->lic_result = 1;
     if (r->lic_result) {
+        if (r->lic_result == 1 && r->set.licence == 5) r->trophy_mask |= (1u << 14);
         r->lic_time = r->time;
         r->over = 1;
         message(r, r->lic_result == 1 ? "APROVADO!" : "REPROVADO", r->lic_result == 1 ? GREEN : ACCENT, 5);
@@ -697,6 +701,9 @@ static void near_miss(Race *r)
     int pts = 50 * r->hw_combo;
     r->hw_near_pts += pts;
     r->hw_near++;
+    r->trophy_mask |= (1u << 2);
+    if (r->hw_combo >= 5) r->trophy_mask |= (1u << 3);
+    if (r->hw_combo >= 10) r->trophy_mask |= (1u << 8);
     if (r->hw_combo > r->hw_combo_max) r->hw_combo_max = r->hw_combo;
     char b[48];
     snprintf(b, sizeof b, "FINA x%d   +%d", r->hw_combo, pts);
@@ -778,6 +785,12 @@ static void highway_score(Race *r, float dt)
     if (v > 55.5f) r->hw_speed_pts += (v - 55.5f) * 0.9f * dt;
     if (r->hw_combo_t > 0) { r->hw_combo_t -= dt; if (r->hw_combo_t <= 0) r->hw_combo = 0; }
     r->hw_score = (int)(r->hw_dist * 0.1f) + r->hw_near_pts + (int)r->hw_speed_pts;
+    if (r->hw_dist >= 5000.0f) r->trophy_mask |= (1u << 4);
+    if (r->hw_dist >= 15000.0f) r->trophy_mask |= (1u << 9);
+    if (r->set.track == NCIRCUITS + 2 && r->hw_dist >= 3000.0f) r->trophy_mask |= (1u << 5);
+    if (r->set.track == NCIRCUITS + 3 && r->hw_dist >= 5000.0f) r->trophy_mask |= (1u << 10);
+    if (r->hw_score >= 10000 && r->hw_crashes == 0) r->trophy_mask |= (1u << 11);
+    if (r->hw_score >= 25000) r->trophy_mask |= (1u << 12);
 }
 
 void race_step(Race *r, const Controls *in, const Aids *aids, float dt)
@@ -833,6 +846,10 @@ void race_step(Race *r, const Controls *in, const Aids *aids, float dt)
     } else {
         if (r->set.mode == RM_LICENCE && r->lic_result) { ctl.throttle = 0; ctl.brake = 0.7f; ctl.steer = 0; if (fabsf(p->vf) < 1) ctl.brake = 0; }
         car_step(p, &me->spec, t, &ctl, aids, r->player_profile, dt);
+        float sp_abs = fabsf(p->vf);
+        if (sp_abs >= 69.44f) r->trophy_mask |= (1u << 0);
+        if (sp_abs >= 83.33f) r->trophy_mask |= (1u << 1);
+        if (sp_abs >= 94.44f) r->trophy_mask |= (1u << 7);
         me->dist += rel_s(t, p->s, prev_s);
         me->speed = p->vf > 0 ? p->vf : 0;
         me->lat = p->lat;
