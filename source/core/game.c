@@ -1580,7 +1580,9 @@ static void render_top(float eye)
         backdrop("Midnight Drive");
         break;
     }
-        if (G.state == ST_TROPHIES) {
+            static int tr_sel = 0;
+    if (G.st == ST_TROPHIES) {
+        char b[64];
         d2_rect(0, 0, 400, 240, RGB(14, 16, 26));
         snprintf(b, sizeof b, "TROFEUS  %d/%d", trophy_count(G.save.trophies), NTROPHIES);
         d2_textc(200, 10, FM, GOLD, b);
@@ -1588,11 +1590,11 @@ static void render_top(float eye)
             int col = i & 3, row = i >> 2;
             float cx = 22.0f + col * 92.0f, cy = 36.0f + row * 42.0f;
             int unl = (G.save.trophies & (1u << i)) != 0;
-            if (i == G.cursor[ST_TROPHIES]) d2_rect(cx - 4, cy - 3, 86, 36, RGBA(255, 215, 70, 80));
+            if (i == tr_sel) d2_rect(cx - 4, cy - 3, 86, 36, RGBA(255, 215, 70, 80));
             draw_trophy_badge(cx, cy, 30.0f, i, unl);
             d2_text(cx + 34.0f, cy + 9.0f, FS, unl ? WHITE : GREY, trophy_defs[i].badge);
         }
-        int sel = G.cursor[ST_TROPHIES] & 15;
+        int sel = tr_sel & 15;
         d2_rect(12, 206, 376, 28, PANEL);
         d2_text(20, 209, FS, GOLD, trophy_defs[sel].name);
         d2_text(20, 221, FS, WHITE, trophy_defs[sel].desc);
