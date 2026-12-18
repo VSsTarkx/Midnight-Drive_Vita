@@ -43,11 +43,11 @@ static const HwZone hw_zone[HW_NZONES] = {
 };
 static const signed char hw_net_zones[2][5] = { { Z_PLAIN, Z_FOREST, Z_DESERT, Z_COAST, Z_ALPINE }, { Z_CITY, Z_BAY, Z_SUBURB, -1, -1 } };
 
-/* destinations fictives (panneaux et affichage) */
-static const char *hw_dest_day[] = { "NEUVILLE", "PORT-LAGUNE", "MONTBLEU", "VAL-D'OR", "SAINT-ELOI", "LAC BLANC", "CAP-SOLEIL", "AIGLEMONT",
-    "BELLE-PLAINE", "ROCHEMER", "PIC-DU-LOUP", "TERRE-ROUGE", "CLAIRVAL", "FLEURVILLE", "HAUTE-CRETE", "MIRAMAR", "PORT-AMBRE", "BOIS-JOLI" };
-static const char *hw_dest_night[] = { "CENTRE-VILLE", "AEROPORT", "ZONE PORT", "GARE NORD", "STADE", "UNIVERSITE", "TECHNOPOLE", "BAIE-NOIRE",
-    "QUARTIER NEON", "PONT DU ROI", "TOUR MIDI", "MARCHE SUD", "ECLUSE", "OBSERVATOIRE" };
+/* destinos ficticios (placas e exibicao) */
+static const char *hw_dest_day[] = { "NOVA VISTA", "PORTO LAGUNA", "MONTE AZUL", "VALE DOURADO", "SERRA ALTA", "LAGO BRANCO", "CABO DO SOL", "PICO DA AGUIA",
+"BELA PLANICIE", "COSTA ROCHOSA", "VALE DO LOBO", "TERRA VERMELHA", "VALE CLARO", "VILA FLORES", "SERRA VERDE", "MIRAMAR", "PORTO AMBAR", "BOSQUE BELO" };
+static const char *hw_dest_night[] = { "CENTRO", "AEROPORTO", "ZONA PORTUARIA", "ESTACAO NORTE", "ESTADIO", "UNIVERSIDADE", "POLO TECH", "BAIA NEGRA",
+"DISTRITO NEON", "PONTE REAL", "TORRE SUL", "MERCADO CENTRAL", "MIRANTE", "OBSERVATORIO" };
 #define HW_NDEST_DAY ((int)(sizeof hw_dest_day / sizeof *hw_dest_day))
 #define HW_NDEST_NIGHT ((int)(sizeof hw_dest_night / sizeof *hw_dest_night))
 
