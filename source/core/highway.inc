@@ -554,18 +554,20 @@ static void hw_props(Builder *b, const HwCtx *X, int i)
             if (r < 0.24f && hw_free(X, p.x, p.z, 2.5f)) pine(b, p, 1.0f + r3 * 0.8f, 1);
             else if (r < 0.30f && hw_free(X, p.x, p.z, 2.5f)) rock(b, p, 1.4f + r3 * 2.4f, RGB(128, 130, 136), sd);
             break;
-        case Z_CITY: case Z_SUBURB: {
+               case Z_CITY: case Z_SUBURB: {
+            if (near_fork || (g->flags & (SF_OPENL | SF_OPENR))) break;
             if (g->gid % 3 != (side < 0 ? 0 : 1)) break;
             float wx = g->zone == Z_CITY ? 3.0f + r * 4.5f : 2.6f + r * 2.4f;
-            V3 q = hw_spot(T, i, side, 9.0f + wx + r2 * 18);
-            if (!hw_free(X, q.x, q.z, wx * 1.5f)) break;
-            q.y = 0.4f;
+            V3 q = hw_spot(T, i, side, 16.0f + wx * 2.0f + r2 * 22.0f);
+            if (!hw_free(X, q.x, q.z, wx * 2.6f + 8.0f)) break;
+            q.y = 0.0f;
             building(b, q, wx, g->zone == Z_CITY ? 10 + r3 * r3 * 46 : 6 + r3 * 12, g->yaw, sd * 7 + side + 3, 0);
             break; }
-        default:   /* baie : quelques immeubles lointains */
+        default:   /* baia : alguns predios distantes */
+            if (near_fork || (g->flags & (SF_OPENL | SF_OPENR))) break;
             if (g->gid % 11 == 3 && r < 0.5f) {
-                V3 q = hw_spot(T, i, side, 50 + r2 * 60);
-                if (hw_free(X, q.x, q.z, 20)) { q.y = 0.4f; building(b, q, 4 + r * 4, 12 + r3 * 30, g->yaw, sd * 7 + side, 0); }
+                V3 q = hw_spot(T, i, side, 55 + r2 * 60);
+                if (hw_free(X, q.x, q.z, 26)) { q.y = 0.0f; building(b, q, 4 + r * 4, 12 + r3 * 30, g->yaw, sd * 7 + side, 0); }
             }
             break;
         }
