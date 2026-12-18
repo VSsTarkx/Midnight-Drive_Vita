@@ -6,6 +6,35 @@
 #include "hud.h"
 #include "music.h"
 #include "lang.h"
+#include "trophies.h"
+#define ST_TROPHIES 99
+
+static int tr_popup_id = -1;
+static float tr_popup_t = 0.0f;
+static void store(void);
+static void trophies_sync(Save *s, uint16_t earned)
+{
+    uint16_t fresh = (uint16_t)(earned & ~s->trophies);
+    if (!fresh) return;
+    int last = -1;
+    for (int i = 0; i < 15; i++) {
+        if (fresh & (1u << i)) {
+            s->trophies |= (uint16_t)(1u << i);
+            last = i;
+        }
+    }
+    if ((s->trophies & 0x7FFFu) == 0x7FFFu && !(s->trophies & (1u << 15))) {
+        s->trophies |= (uint16_t)(1u << 15);
+        last = 15;
+    }
+    if (last >= 0) {
+        tr_popup_id = last;
+        tr_popup_t = 3.5f;
+        p_audio_beep(1046, 0.08f, 0.45f);
+        p_audio_beep(1396, 0.14f, 0.45f);
+        store();
+    }
+}
 
 void p_set_perf_mode(int mode);
 
@@ -483,10 +512,12 @@ static void build_menu(void)
         add(tr(STR_MENU_MUSIC), yesno(s->music));
         snprintf(b, sizeof b, "%d", s->volume); add(tr(STR_MUSIC_VOL), b);
         adj("Desempenho", (s->perf_mode & 1) ? "30 FPS (Nativo)" : "60 FPS (720x408)");
+        snprintf(b, sizeof b, "%d/%d", trophy_count(s->trophies), NTROPHIES);
+        add("Trofeus", b);
         if (music_import_pending() > 0) { snprintf(b, sizeof b, "%d ...", music_import_pending()); add(tr(STR_IMPORT_MP3), b); }
         else { snprintf(b, sizeof b, music_mp3_count() == 1 ? tr(STR_MP3_READY_ONE) : tr(STR_MP3_READY_MANY), music_mp3_count()); add(tr(STR_IMPORT_MP3), b); }
-        add(tr(STR_DELETE_MP3), G.confirm == 9 ? "!" : "");
-        add(tr(STR_ERASE_SAVE), G.confirm == 10 ? "!" : "");
+        add(tr(STR_DELETE_MP3), G.confirm == 10 ? "!" : "");
+        add(tr(STR_ERASE_SAVE), G.confirm == 11 ? "!" : "");
         break;
     case ST_FILES:
         G.title = tr(STR_CHOOSE_MP3);
@@ -785,19 +816,20 @@ static void handle_menu(int ev)
         else if (cur == 5) { s->music = !s->music; beep_move(); }
         else if (cur == 6) { s->volume = (uint8_t)cycle(s->volume, d, 11); beep_move(); }
         else if (cur == 7) { s->perf_mode = (uint8_t)!(s->perf_mode & 1); p_set_perf_mode(s->perf_mode); store(); beep_move(); }
-        else if (cur == 8 && ev == EV_OK) {
+                else if (cur == 8 && ev == EV_OK) { beep_ok(); go(ST_TROPHIES); }
+        else if (cur == 9 && ev == EV_OK) {
             beep_ok();
             if (!G.fb_dir[0]) snprintf(G.fb_dir, sizeof G.fb_dir, "%s", p_sd_root());
             files_enter(G.fb_dir);
             go(ST_FILES);
         }
-        else if (cur == 9 && ev == EV_OK) {
+        else if (cur == 10 && ev == EV_OK) {
             if (music_mp3_count() == 0) { beep_no(); toast("Nenhuma musica importada"); }
-            else if (G.confirm != 9) { G.confirm = 9; beep_no(); toast("Suas musicas importadas serao apagadas (nao os originais)"); }
+            else if (G.confirm != 10) { G.confirm = 10; beep_no(); toast("Suas musicas importadas serao apagadas (nao os originais)"); }
             else { while (music_mp3_count() > 0 && music_mp3_delete(0)) {} G.confirm = -1; toast("Musicas importadas apagadas"); }
         }
-        else if (cur == 10 && ev == EV_OK) {
-            if (G.confirm != 10) { G.confirm = 10; beep_no(); toast("Carreira e recordes serao apagados"); }
+        else if (cur == 11 && ev == EV_OK) {
+            if (G.confirm != 11) { G.confirm = 11; beep_no(); toast("Carreira e recordes serao apagados"); }
             else {
                 save_default(s);
                 for (int i = 0; i < NTRACKS; i++) { char path[256]; ghost_path(path, sizeof path, i); remove(path); }
@@ -805,6 +837,10 @@ static void handle_menu(int ev)
             }
         }
         break;
+    case ST_TROPHIES:
+        if (ev == EV_BACK || ev == EV_OK) { beep_back(); go(ST_OPTIONS); }
+        break;
+
     case ST_FILES:
         if (ev == EV_BACK) { beep_back(); if (G.fb_off) files_up(); else go(ST_OPTIONS); break; }
         if (ev != EV_OK) break;
@@ -1009,6 +1045,7 @@ static void run_race(const Input *in, float dt, int controls)
     while (G.acc >= 1.0f / 60 - 0.0015f) {
         c.shift_up = G.shift_up; c.shift_down = G.shift_down;
         race_step(r, &c, &G.save.aids, 1.0f / 60);
+        trophies_sync(&G.save, r->trophy_mask);
         G.shift_up = G.shift_down = 0;
         G.acc -= 1.0f / 60;
     }
@@ -1542,6 +1579,30 @@ static void render_top(float eye)
     default:
         backdrop("Midnight Drive");
         break;
+    }
+        if (G.state == ST_TROPHIES) {
+        d2_rect(0, 0, 400, 240, RGB(14, 16, 26));
+        snprintf(b, sizeof b, "TROFEUS  %d/%d", trophy_count(G.save.trophies), NTROPHIES);
+        d2_textc(200, 10, FM, GOLD, b);
+        for (int i = 0; i < NTROPHIES; i++) {
+            int col = i & 3, row = i >> 2;
+            float cx = 22.0f + col * 92.0f, cy = 36.0f + row * 42.0f;
+            int unl = (G.save.trophies & (1u << i)) != 0;
+            if (i == G.cursor[ST_TROPHIES]) d2_rect(cx - 4, cy - 3, 86, 36, RGBA(255, 215, 70, 80));
+            draw_trophy_badge(cx, cy, 30.0f, i, unl);
+            d2_text(cx + 34.0f, cy + 9.0f, FS, unl ? WHITE : GREY, trophy_defs[i].badge);
+        }
+        int sel = G.cursor[ST_TROPHIES] & 15;
+        d2_rect(12, 206, 376, 28, PANEL);
+        d2_text(20, 209, FS, GOLD, trophy_defs[sel].name);
+        d2_text(20, 221, FS, WHITE, trophy_defs[sel].desc);
+    }
+    if (tr_popup_t > 0.0f && tr_popup_id >= 0) {
+        tr_popup_t -= 1.0f / 60.0f;
+        d2_rect(210, 8, 182, 38, PANEL);
+        draw_trophy_badge(216, 13, 28.0f, tr_popup_id, 1);
+        d2_text(250, 11, FS, GOLD, "TROFEU LIBERADO");
+        d2_text(250, 24, FS, WHITE, trophy_defs[tr_popup_id].name);
     }
     d2_flush();
 }
