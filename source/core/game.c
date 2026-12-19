@@ -1149,21 +1149,12 @@ void game_update(const Input *in, float dt)
                 beep_ok(); G.import_back = ST_FILES; G.import_done = G.import_total = G.import_ok = 0; G.import_name[0] = 0; go(ST_IMPORT);
             } else { beep_no(); toast("Marque arquivos com X (ou Triangulo para todos)"); }
             return;
-        }
-         {
-        int ev = menu_input(in, dt);
-        if (G.st == ST_TROPHIES) {
-            if (ev == EV_LEFT)       { tr_sel = (tr_sel + 15) & 15; beep_ok(); }
-            else if (ev == EV_RIGHT) { tr_sel = (tr_sel + 1) & 15;  beep_ok(); }
-            else if (ev == K_UP)     { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
-            else if (ev == K_DOWN)   { tr_sel = (tr_sel + 4) & 15;  beep_ok(); }
-            else if (ev == EV_BACK || ev == EV_OK) { beep_back(); go(ST_OPTIONS); }
-        } else {
-            handle_menu(ev);
-        }
-    }
+         }
+    }  
+    int ev = menu_input(in, dt);
+    handle_menu(ev);
 }
-}
+
 /* ------------------------------------------------------------ écran du haut */
 static float wrapped(float x, float y, float w, int font, uint32_t col, const char *s)
 {
