@@ -841,8 +841,8 @@ static void handle_menu(int ev)
     case ST_TROPHIES:
         if (ev == EV_LEFT)  { tr_sel = (tr_sel + 15) & 15; beep_ok(); }
         else if (ev == EV_RIGHT) { tr_sel = (tr_sel + 1) & 15; beep_ok(); }
-        else if (ev == EV_UP)    { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
-        else if (ev == EV_DOWN)  { tr_sel = (tr_sel + 4) & 15; beep_ok(); }
+        else if (ev == K_UP)     { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
+        else if (ev == K_DOWN)   { tr_sel = (tr_sel + 4) & 15; beep_ok(); }
         else if (ev == EV_BACK || ev == EV_OK) { beep_back(); go(ST_OPTIONS); }
         break;
 
