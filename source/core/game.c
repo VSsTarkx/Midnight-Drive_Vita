@@ -9,6 +9,7 @@
 #include "trophies.h"
 #define ST_TROPHIES 99
 
+static int tr_sel = 0;
 static int tr_popup_id = -1;
 static float tr_popup_t = 0.0f;
 static void store(void);
@@ -838,7 +839,11 @@ static void handle_menu(int ev)
         }
         break;
     case ST_TROPHIES:
-        if (ev == EV_BACK || ev == EV_OK) { beep_back(); go(ST_OPTIONS); }
+        if (ev == EV_LEFT)  { tr_sel = (tr_sel + 15) & 15; beep_ok(); }
+        else if (ev == EV_RIGHT) { tr_sel = (tr_sel + 1) & 15; beep_ok(); }
+        else if (ev == EV_UP)    { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
+        else if (ev == EV_DOWN)  { tr_sel = (tr_sel + 4) & 15; beep_ok(); }
+        else if (ev == EV_BACK || ev == EV_OK) { beep_back(); go(ST_OPTIONS); }
         break;
 
     case ST_FILES:
@@ -1580,25 +1585,25 @@ static void render_top(float eye)
         backdrop("Midnight Drive");
         break;
     }
-               static int tr_sel = 0;
-    if (G.st == ST_TROPHIES) {
+      if (G.st == ST_TROPHIES) {
         char b[64];
         d2_rect(0, 0, 400, 240, RGB(14, 16, 26));
         snprintf(b, sizeof b, "TROFEUS  %d/%d", trophy_count(G.save.trophies), NTROPHIES);
-        d2_textc(200, 10, FM, GOLD, b);
+        d2_textc(200, 8, FM, GOLD, b);
         for (int i = 0; i < NTROPHIES; i++) {
             int col = i & 3, row = i >> 2;
-            float cx = 22.0f + col * 92.0f, cy = 36.0f + row * 42.0f;
+            float cx = 22.0f + col * 92.0f, cy = 32.0f + row * 40.0f;
             int unl = (G.save.trophies & (1u << i)) != 0;
-            if (i == tr_sel) d2_rect(cx - 4, cy - 3, 86, 36, RGBA(255, 215, 70, 80));
+            if (i == tr_sel) d2_rect(cx - 4, cy - 3, 86, 36, RGBA(255, 215, 70, 90));
             draw_trophy_badge(cx, cy, 30.0f, i, unl);
             d2_text(cx + 34.0f, cy + 9.0f, FS, unl ? WHITE : GREY, trophy_defs[i].badge);
         }
         int sel = tr_sel & 15;
-        d2_rect(12, 206, 376, 28, PANEL);
-        d2_text(20, 209, FS, GOLD, trophy_defs[sel].name);
-        d2_text(20, 221, FS, WHITE, trophy_defs[sel].desc);
+        d2_rect(12, 196, 376, 28, PANEL);
+        d2_text(20, 199, FS, GOLD, trophy_defs[sel].name);
+        d2_text(20, 211, FS, WHITE, trophy_defs[sel].desc);
     }
+
     if (tr_popup_t > 0.0f && tr_popup_id >= 0) {
         tr_popup_t -= 1.0f / 60.0f;
         d2_rect(210, 8, 182, 38, PANEL);
