@@ -1152,8 +1152,16 @@ void game_update(const Input *in, float dt)
         }
     }
     build_menu();
-    handle_menu(menu_input(in, dt));
-}
+       if (G.st == ST_TROPHIES) {
+        uint32_t pr = in->pressed;
+        if (pr & BTN_LEFT)       { tr_sel = (tr_sel + 15) & 15; beep_ok(); }
+        else if (pr & BTN_RIGHT) { tr_sel = (tr_sel + 1) & 15;  beep_ok(); }
+        else if (pr & BTN_UP)    { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
+        else if (pr & BTN_DOWN)  { tr_sel = (tr_sel + 4) & 15;  beep_ok(); }
+        else if (pr & (BTN_B | BTN_A)) { beep_back(); go(ST_OPTIONS); }
+    } else {
+        handle_menu(menu_input(in, dt));
+    }
 
 /* ------------------------------------------------------------ écran du haut */
 static float wrapped(float x, float y, float w, int font, uint32_t col, const char *s)
