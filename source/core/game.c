@@ -1154,11 +1154,11 @@ void game_update(const Input *in, float dt)
             go(ST_OPTIONS);
         }
         return;
+        }
+    if (G.st == ST_RESULTS && in->touch_down && in->ty >= 205) {
+        if (in->tx < 120) { G.cursor[ST_RESULTS] = 0; handle_menu(EV_OK); return; }
+        if (in->tx >= 200 && G.setup.mode != RM_CHAMP) { G.cursor[ST_RESULTS] = 1; handle_menu(EV_OK); return; }
     }
-    int ev = menu_input(in, dt);
-    handle_menu(ev);
-
-    }  
     int ev = menu_input(in, dt);
     handle_menu(ev);
 }
@@ -1473,15 +1473,16 @@ static void top_results(void)
         (void)hi;
         return;
     }
-    d2_rect(24, 22, 352, 198, PANEL);
-    d2_rect(24, 22, 352, 34, RGBA(205, 38, 45, 230));
+       d2_textc(200, 2, FB, GOLD, "RESULTADOS");
+    d2_rect(24, 28, 352, 184, PANEL);
+    d2_rect(24, 28, 352, 32, RGBA(205, 38, 45, 230));
     if (r->ncars > 1) snprintf(a, sizeof a, G.result_pos == 0 ? "VITORIA !" : "%do lugar", G.result_pos + 1);
     else snprintf(a, sizeof a, "Corrida concluida");
-    d2_text_big(200, 22, FB, 1.0f, WHITE, a);
+    d2_text_big(200, 28, FB, 1.0f, WHITE, a);
     for (int i = 0; i < G.nrows; i++) {
         const Row *o = &G.rows[i];
-        float y = 62 + i * 20;
-        if (o->car == 0) d2_rect(28, y, 344, 19, RGBA(255, 205, 60, 70));
+        float y = 64 + i * 19;
+        if (o->car == 0) d2_rect(28, y, 344, 18, RGBA(255, 205, 60, 70));
         d2_textf(36, y + 1, FM, GOLD, "%d.", i + 1);
         d2_text(60, y + 1, FM, WHITE, o->name);
         d2_text(160, y + 3, FS, GREY, car_models[o->model].name);
@@ -1490,9 +1491,15 @@ static void top_results(void)
         d2_textr(366, y + 1, FM, WHITE, a);
     }
     format_time(t, sizeof t, r->best_lap);
-    d2_textf(36, 190, FS, CYAN, "Melhor volta : %s", t);
-    if (G.result_prize) { money(m, sizeof m, G.result_prize); snprintf(a, sizeof a, "Premio : %s", m); d2_textr(366, 190, FM, GOLD, a); }
-}
+    d2_textf(36, 184, FS, CYAN, "Melhor volta : %s", t);
+    if (G.result_prize) { money(m, sizeof m, G.result_prize); snprintf(a, sizeof a, "Premio : %s", m); d2_textr(366, 184, FM, GOLD, a); }
+
+    d2_rect(12, 216, 120, 20, G.cursor[ST_RESULTS] == 0 ? RGB(205, 38, 45) : RGB(45, 55, 92));
+    d2_textc(72, 219, FS, WHITE, "Continuar (X)");
+    if (G.setup.mode != RM_CHAMP) {
+        d2_rect(268, 216, 120, 20, G.cursor[ST_RESULTS] == 1 ? RGB(205, 38, 45) : RGB(45, 55, 92));
+        d2_textc(328, 219, FS, WHITE, "Recomecar");
+    }
 
 static void render_top(float eye)
 {
@@ -1648,10 +1655,13 @@ static void render_bottom(void)
         { char c[24]; snprintf(c, sizeof c, "%d / %d", G.import_done, G.import_total); d2_textc(160, 126, FM, WHITE, c); }
         d2_textc(160, 170, FS, GREY, "Nao feche o jogo.");
         d2_rect(4, 215, 84, 22, RGB(45, 55, 92)); d2_textc(46, 219, FS, WHITE, "Parar (O)");
+       } else if (G.st == ST_TROPHIES || G.st == ST_RESULTS) {
+        /* desenhado em tela unica por render_top */
     } else {
         build_menu();
         menu_draw();
     }
+    
     if (G.toast_t > 0) {
         float y = G.st == ST_RACE ? 150 : 213;
         d2_rect(8, y, 304, 24, RGBA(0, 0, 0, 235));
