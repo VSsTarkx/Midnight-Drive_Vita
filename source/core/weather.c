@@ -30,6 +30,13 @@ void weather_init(Weather *w, int rain, unsigned seed)
 
 void weather_update(Weather *w, float dt, float speed, float steer, int view)
 {
+    /* troca automatica de clima a cada 45 segundos dirigindo */
+    w->fx[5] += dt;
+    if (w->fx[5] >= 45.0f) {
+        w->fx[5] = 0.0f;
+        w->rain = (w->rain + 1) % 6;
+    }
+
     if (!w->rain) return;
     w->t += dt;
     w->fx[0] += (speed - w->fx[0]) * clampf(dt * 3, 0, 1);
@@ -108,11 +115,11 @@ float weather_fog_mul(const Weather *w)
 float weather_light(const Weather *w)
 {
     switch (w->rain) {
-    case 1: return 0.80f;
-    case 2: return 0.90f;
-    case 3: return 0.38f;
-    case 4: return 0.42f;
-    case 5: return 0.32f;
+    case 1: return 0.88f;
+    case 2: return 0.92f;
+    case 3: return 0.82f; /* noite: mantem o carro bem visivel */
+    case 4: return 0.80f; /* noite + nevoa */
+    case 5: return 0.78f; /* noite + chuva */
     default: return 1.0f;
     }
 }
@@ -122,27 +129,29 @@ void weather_draw(const Weather *w, float eye)
     if (!w->rain) return;
 
     if (w->rain == 1 || w->rain == 5) {
-        d2_rect(0, 0, 400, 240, w->rain == 5 ? RGBA(10, 14, 28, 68) : RGBA(50, 60, 80, 34));
+        int night = (w->rain == 5);
+        d2_rect(0, 0, 400, 240, night ? RGBA(8, 12, 24, 52) : RGBA(50, 60, 80, 34));
         float sp = w->fx[0];
         float slant = -(2.5f + sp * 0.12f);
-        for (int i = 0; i < 72; i++) {
-            float v = 360 + 280 * hh(i, 1), ph = hh(i, 2) * 300, len = 9 + 14 * hh(i, 3);
+        for (int i = 0; i < 84; i++) {
+            float v = 360 + 280 * hh(i, 1), ph = hh(i, 2) * 300, len = 10 + 15 * hh(i, 3);
             float depth = hh(i, 6);
             float y = fmodf(w->t * v * (0.7f + 0.6f * depth) + ph, 290) - 30;
             float x = hh(i, 4) * 460 - 30 + y * (slant / 14.0f) * 0.4f + eye * (0.8f + 3.0f * depth);
             float k = len / 14.0f;
-            uint32_t c = RGBA(205, 218, 238, (int)(48 + 55 * depth));
-            d2_line(x, y, x + slant * k, y + 14 * k, depth > 0.6f ? 1.4f : 1.0f, c);
+            int alpha = night ? (int)(110 + 95 * depth) : (int)(55 + 65 * depth);
+            uint32_t c = night ? RGBA(220, 234, 255, alpha) : RGBA(205, 218, 238, alpha);
+            d2_line(x, y, x + slant * k, y + 14 * k, depth > 0.55f ? 1.6f : 1.1f, c);
         }
         for (int i = 0; i < 48; i++) {
             const float *d = w->drops[i];
             if (d[3] <= 0) continue;
             float a = clampf(d[3] / 3.0f, 0, 1);
             float x = d[0] + eye * 1.0f, y = d[1], r = d[2];
-            d2_circle(x, y, r + 0.6f, RGBA(20, 30, 45, (int)(60 * a)));
-            d2_circle(x, y, r, RGBA(185, 205, 230, (int)(95 * a)));
-            d2_circle(x - r * 0.3f, y - r * 0.3f, r * 0.35f, RGBA(255, 255, 255, (int)(140 * a)));
-            if (r > 2.4f) d2_line(x, y - r * 3.5f, x, y - r * 0.6f, r * 0.7f, RGBA(185, 205, 230, (int)(45 * a)));
+            d2_circle(x, y, r + 0.6f, RGBA(20, 30, 45, (int)(75 * a)));
+            d2_circle(x, y, r, RGBA(205, 224, 248, (int)((night ? 145 : 105) * a)));
+            d2_circle(x - r * 0.3f, y - r * 0.3f, r * 0.35f, RGBA(255, 255, 255, (int)(175 * a)));
+            if (r > 2.4f) d2_line(x, y - r * 3.5f, x, y - r * 0.6f, r * 0.7f, RGBA(205, 224, 248, (int)((night ? 90 : 55) * a)));
         }
         if (w->wiper > 0) {
             float a = w->wiper <= 1 ? w->wiper : 2 - w->wiper;
@@ -151,7 +160,7 @@ void weather_draw(const Weather *w, float eye)
             d2_line(px, py, px + sinf(ang) * L, py - cosf(ang) * L, 3.2f, RGBA(18, 18, 22, 235));
             d2_line(px, py, px + sinf(ang) * L * 0.55f, py - cosf(ang) * L * 0.55f, 4.2f, RGBA(18, 18, 22, 235));
         }
-        if (w->flash > 0) d2_rect(0, 0, 400, 240, RGBA(235, 240, 255, (int)(w->flash * 46)));
+        if (w->flash > 0) d2_rect(0, 0, 400, 240, RGBA(235, 240, 255, (int)(w->flash * 56)));
     } else if (w->rain == 2) {
         d2_rect(0, 0, 400, 240, RGBA(210, 220, 235, 24));
         for (int i = 0; i < 64; i++) {
@@ -164,8 +173,8 @@ void weather_draw(const Weather *w, float eye)
             d2_circle(x, y, r, RGBA(245, 248, 255, (int)(110 + 110 * depth)));
         }
     } else if (w->rain == 3) {
-        d2_rect(0, 0, 400, 240, RGBA(8, 12, 26, 56));
+        d2_rect(0, 0, 400, 240, RGBA(8, 12, 26, 44));
     } else if (w->rain == 4) {
-        d2_rect(0, 0, 400, 240, RGBA(24, 30, 44, 88));
+        d2_rect(0, 0, 400, 240, RGBA(24, 30, 44, 76));
     }
 }
