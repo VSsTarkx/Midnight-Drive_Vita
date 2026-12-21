@@ -838,13 +838,14 @@ static void handle_menu(int ev)
             }
         }
         break;
-    case ST_TROPHIES:
-        if (ev == EV_LEFT)  { tr_sel = (tr_sel + 15) & 15; beep_ok(); }
-        else if (ev == EV_RIGHT) { tr_sel = (tr_sel + 1) & 15; beep_ok(); }
-        else if (ev == K_UP)     { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
-        else if (ev == K_DOWN)   { tr_sel = (tr_sel + 4) & 15; beep_ok(); }
-        else if (ev == EV_BACK || ev == EV_OK) { beep_back(); go(ST_OPTIONS); }
-        break;
+        if (G.st == ST_TROPHIES) {
+        if (in->down & K_LEFT)       { tr_sel = (tr_sel + 15) & 15; beep_ok(); }
+        else if (in->down & K_RIGHT) { tr_sel = (tr_sel + 1) & 15;  beep_ok(); }
+        else if (in->down & K_UP)    { tr_sel = (tr_sel + 12) & 15; beep_ok(); }
+        else if (in->down & K_DOWN)  { tr_sel = (tr_sel + 4) & 15;  beep_ok(); }
+        else if (in->down & (K_B | K_A)) { beep_back(); go(ST_OPTIONS); }
+        return;
+    }
 
     case ST_FILES:
         if (ev == EV_BACK) { beep_back(); if (G.fb_off) files_up(); else go(ST_OPTIONS); break; }
