@@ -1161,9 +1161,9 @@ void game_update(const Input *in, float dt)
     int ev = menu_input(in, dt);
     handle_menu(ev);
 }
-    
-/* ------------------------------------------------------------ écran du haut */
+}
 static float wrapped(float x, float y, float w, int font, uint32_t col, const char *s)
+
 {
     char line[200] = "";
     while (*s) {
@@ -1495,10 +1495,11 @@ static void top_results(void)
 
     d2_rect(12, 216, 120, 20, G.cursor[ST_RESULTS] == 0 ? RGB(205, 38, 45) : RGB(45, 55, 92));
     d2_textc(72, 219, FS, WHITE, "Continuar (X)");
-    if (G.setup.mode != RM_CHAMP) {
+       if (G.setup.mode != RM_CHAMP) {
         d2_rect(268, 216, 120, 20, G.cursor[ST_RESULTS] == 1 ? RGB(205, 38, 45) : RGB(45, 55, 92));
         d2_textc(328, 219, FS, WHITE, "Recomecar");
     }
+}
 
 static void render_top(float eye)
 {
