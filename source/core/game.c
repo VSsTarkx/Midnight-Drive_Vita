@@ -1136,31 +1136,31 @@ void game_update(const Input *in, float dt)
             for (int i = 0; i < G.fb_n; i++) if (!G.fb[i].dir && !G.fb[i].done) G.fb_mark[i] = any > 0;
             beep_ok();
         }
-            if ((in->down & (K_Y | K_START)) || touch_btn) {
-            if (files_start_import()) {
-                beep_ok(); G.import_back = ST_FILES; G.import_done = G.import_total = G.import_ok = 0; G.import_name[0] = 0; go(ST_IMPORT);
-            } else { beep_no(); toast("Marque arquivos com X (ou Triangulo para todos)"); }
-            return;
-         }
-
-            if (G.st == ST_TROPHIES) {
+                if (((in->down & (K_Y | K_START)) || touch_btn)) {
+        if (files_start_import()) {
+            /* importacao iniciada */
+        } else {
+            beep_no();
+            toast("...");
+        }
+    }
+    if (G.st == ST_TROPHIES) {
         if (in->down & K_LEFT)       { tr_sel = (tr_sel + 15) & 15; beep_move(); }
         else if (in->down & K_RIGHT) { tr_sel = (tr_sel + 1) & 15;  beep_move(); }
         else if (in->down & K_UP)    { tr_sel = (tr_sel + 12) & 15; beep_move(); }
         else if (in->down & K_DOWN)  { tr_sel = (tr_sel + 4) & 15;  beep_move(); }
-        else if ((in->down & (K_B | K_A)) || (in->touch_down && in->ty >= 213 && in->tx < 88)) {
+        else if ((in->down & (K_B | K_A)) || (in->touch_down && in->ty >= 205 && (in->tx < 96 || in->tx >= 224))) {
             beep_back();
             go(ST_OPTIONS);
         }
         return;
-        }
+    }
     if (G.st == ST_RESULTS && in->touch_down && in->ty >= 205) {
         if (in->tx < 120) { G.cursor[ST_RESULTS] = 0; handle_menu(EV_OK); return; }
         if (in->tx >= 200 && G.setup.mode != RM_CHAMP) { G.cursor[ST_RESULTS] = 1; handle_menu(EV_OK); return; }
     }
     int ev = menu_input(in, dt);
     handle_menu(ev);
-}
 }
 static float wrapped(float x, float y, float w, int font, uint32_t col, const char *s)
 
