@@ -142,8 +142,8 @@ static void make_grille(void)
 static void make_plate(void)
 {
     fill(TX_PLATE, 0, 0, TS - 1, TS - 1, 238, 238, 232, 255);
-    fill(TX_PLATE, 0, 0, 4, TS - 1, 30, 64, 170, 255);
-    text(TX_PLATE, 6, 11, 1, 2, "VSM GAMMER", 28, 28, 34);
+    fill(TX_PLATE, 0, 0, 3, TS - 1, 30, 64, 170, 255);
+    text(TX_PLATE, 5, (TS - 7) / 2, 1, 1, "VSM GAMMER", 12, 12, 16);
     frame(TX_PLATE, 0, 0, TS - 1, TS - 1, 40, 40, 46, 255);
 }
 
