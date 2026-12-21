@@ -1617,7 +1617,6 @@ static void render_top(float eye)
         d2_textc(342, 220, FS, WHITE, tr(STR_BTN_BACK_VITA));
     }
 
-    }
 
     if (tr_popup_t > 0.0f && tr_popup_id >= 0) {
         tr_popup_t -= 1.0f / 60.0f;
