@@ -3,11 +3,12 @@
 #include "draw.h"
 
 typedef struct Weather {
-    int rain;            /* 0 = soleil, 1 = pluie */
-    float t, wiper, flash, fx[8];   /* état d'animation (le sous-agent MÉTÉO peut ajouter des champs) */
-    unsigned seed;       /* générateur PROPRE à la météo : n'utilise jamais le hasard de la simulation */
-    float drops[48][4];  /* gouttes sur le pare-brise : x, y, taille, vie */
+    int rain;            /* 0 = sol, 1 = chuva, 2 = neve, 3 = noite, 4 = noite+nevoa, 5 = noite+chuva */
+    float t, wiper, flash, fx[8];
+    unsigned seed;
+    float drops[48][4];
 } Weather;
+
 
 void weather_init(Weather *w, int rain, unsigned seed);
 /* dt en secondes ; speed en m/s ; steer -1..1 ; view = numéro de la caméra choisie dans race.c */
