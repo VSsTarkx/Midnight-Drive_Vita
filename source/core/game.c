@@ -644,7 +644,7 @@ static void build_menu(void)
     }
 }
 
-static void render_top(float eye)
+static int menu_input(const Input *in, float dt)
 {
     if (!G.n) return EV_NONE;
     int *cur = &G.cursor[G.st], *sc = &G.scroll[G.st];
@@ -1162,7 +1162,7 @@ void game_update(const Input *in, float dt)
     int ev = menu_input(in, dt);
     handle_menu(ev);
 }
-}
+    
 /* ------------------------------------------------------------ écran du haut */
 static float wrapped(float x, float y, float w, int font, uint32_t col, const char *s)
 {
