@@ -143,7 +143,7 @@ static void make_plate(void)
 {
     fill(TX_PLATE, 0, 0, TS - 1, TS - 1, 238, 238, 232, 255);
     fill(TX_PLATE, 0, 0, 4, TS - 1, 30, 64, 170, 255);
-    text(TX_PLATE, 6, 11, 1, 2, "GT3DS", 28, 28, 34);
+    text(TX_PLATE, 6, 11, 1, 2, "VSM GAMER", 28, 28, 34);
     frame(TX_PLATE, 0, 0, TS - 1, TS - 1, 40, 40, 46, 255);
 }
 
