@@ -638,13 +638,13 @@ static void build_menu(void)
         G.title = "Resultados";
         G.back = 0;
         add("Continuar", NULL);
-        if (G.setup.mode != RM_CHAMP) add("Recomecar", NULL);
-        break;
-    default: break;
+           if (G.setup.mode != RM_CHAMP) {
+        d2_rect(268, 216, 120, 20, G.cursor[ST_RESULTS] == 1 ? RGB(205, 38, 45) : RGB(45, 55, 92));
+        d2_textc(328, 219, FS, WHITE, "Recomecar");
     }
 }
 
-static int menu_input(const Input *in, float dt)
+static void render_top(float eye)
 {
     if (!G.n) return EV_NONE;
     int *cur = &G.cursor[G.st], *sc = &G.scroll[G.st];
