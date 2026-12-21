@@ -103,7 +103,13 @@ static const char *diff_name(int i) { int k[4] = { STR_EASY, STR_MEDIUM, STR_HAR
 static const int champ_points[MAX_CARS] = { 10, 7, 5, 3, 2, 1 };
 
 static const char *yesno(int v) { return v ? tr(STR_YES) : tr(STR_NO); }
-static const char *weather_name(int i) { return tr((i & 1) ? STR_WEATHER_RAIN : STR_WEATHER_SUN); }
+static const char *weather_name(int i)
+{
+    static const char *names[6] = {
+        "Dia / Sol", "Chuva", "Neve", "Noite", "Noite + Nevoa", "Noite + Chuva"
+    };
+    return names[((i % 6) + 6) % 6];
+}
 
 /* pistes proposées : circuits, ou les deux autoroutes en mode « autoroute infinie » */
 static int track_ids(int *ids)
@@ -219,7 +225,7 @@ static void setup_arcade(void)
     s->mode = G.mode;
     s->track = G.sel_track;
     s->difficulty = G.save.difficulty;
-    s->weather = G.save.weather & 1;
+    s->weather = (uint8_t)(G.save.weather % 6);
     player_entrant(&s->player, G.save.quick_car, G.save.quick_paint, NULL);
     if (G.mode == RM_TIME) { s->laps = 99; s->ncars = 1; return; }
     if (G.mode == RM_HIGHWAY) { s->laps = 9999; s->ncars = 1; return; }
@@ -482,7 +488,7 @@ static void build_menu(void)
                 case SI_LAPS: snprintf(b, sizeof b, "%d", s->laps); adj("Numero de voltas", b); break;
                 case SI_OPP: snprintf(b, sizeof b, "%d", s->opponents); adj("Adversarios", b); break;
                 case SI_DIFF: adj("Dificuldade", diff_name(s->difficulty & 3)); break;
-                case SI_WEATHER: adj("Clima", weather_name(s->weather & 1)); break;
+                case SI_WEATHER: adj("Clima", weather_name(s->weather)); break;
                 case SI_RADIO: adj("Radio", radio_label(s->radio)); break;
                 case SI_IMPORT: snprintf(b, sizeof b, "%d arquivo%s", music_import_pending(), music_import_pending() > 1 ? "s" : ""); add("Converter meus MP3", b); break;
                 case SI_AIDS: add("Ajudas de direcao", ">"); break;
@@ -763,16 +769,22 @@ static void handle_menu(int ev)
         else G.quit = 1;
         break;
 
-    case ST_TRACKSEL:
+       case ST_TRACKSEL:
         if (ev == EV_BACK) { beep_back(); go_main(); }
         else if (ev == EV_OK) {
             int ids[NTRACKS], nt = track_ids(ids);
             int id = ids[cur < nt ? cur : 0];
-            beep_ok(); G.sel_track = id;
+            beep_ok();
+            if (id != G.sel_track) {
+                s->weather = (uint8_t)((s->weather + 1) % 6);
+                toast(weather_name(s->weather));
+            }
+            G.sel_track = id;
             if (G.mode == RM_HIGHWAY) s->hw_track = (uint8_t)HW_INDEX(id); else s->quick_track = (uint8_t)id;
             G.cursor[ST_CARSEL] = s->quick_car; go(ST_CARSEL); G.sel_paint = s->quick_paint;
         }
         break;
+
     case ST_CARSEL:
         if (ev == EV_BACK) { beep_back(); go(ST_TRACKSEL); }
         else if (ev == EV_LEFT || ev == EV_RIGHT) { G.sel_paint = cycle(G.sel_paint, d, NLOOKS); beep_move(); }
@@ -795,7 +807,7 @@ static void handle_menu(int ev)
             else if (what == SI_LAPS) s->laps = (uint8_t)(1 + cycle(s->laps - 1, d, 10));
             else if (what == SI_OPP) s->opponents = (uint8_t)cycle(s->opponents, d, MAX_CARS);
             else if (what == SI_DIFF) s->difficulty = (uint8_t)cycle(s->difficulty, d, 4);
-            else if (what == SI_WEATHER) s->weather = (uint8_t)!(s->weather & 1);
+            else if (what == SI_WEATHER) s->weather = (uint8_t)cycle(s->weather, d, 6);
             else if (what == SI_RADIO) s->radio = (uint8_t)music_radio_next(s->radio, d);
         }
     } break;
