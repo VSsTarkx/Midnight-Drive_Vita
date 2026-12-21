@@ -1162,7 +1162,7 @@ void game_update(const Input *in, float dt)
     int ev = menu_input(in, dt);
     handle_menu(ev);
 }
-
+}
 /* ------------------------------------------------------------ écran du haut */
 static float wrapped(float x, float y, float w, int font, uint32_t col, const char *s)
 {
