@@ -1144,6 +1144,7 @@ void game_update(const Input *in, float dt)
             toast("...");
         }
     }
+    }
     if (G.st == ST_TROPHIES) {
         if (in->down & K_LEFT)       { tr_sel = (tr_sel + 15) & 15; beep_move(); }
         else if (in->down & K_RIGHT) { tr_sel = (tr_sel + 1) & 15;  beep_move(); }
