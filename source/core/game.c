@@ -634,13 +634,12 @@ static void build_menu(void)
         if (G.setup.mode == RM_TIME) adj("Carro fantasma", yesno(s->ghost));
         add(G.setup.mode == RM_LICENCE ? "Sair da prova" : G.setup.mode == RM_HIGHWAY ? "Encerrar : ver pontos" : tr(STR_EXIT_RACE), NULL);
         break;
-    case ST_RESULTS:
+      case ST_RESULTS:
         G.title = "Resultados";
         G.back = 0;
         add("Continuar", NULL);
-           if (G.setup.mode != RM_CHAMP) {
-        d2_rect(268, 216, 120, 20, G.cursor[ST_RESULTS] == 1 ? RGB(205, 38, 45) : RGB(45, 55, 92));
-        d2_textc(328, 219, FS, WHITE, "Recomecar");
+        if (G.setup.mode != RM_CHAMP) add("Recomecar", NULL);
+        break;
     }
 }
 
