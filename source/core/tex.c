@@ -141,10 +141,11 @@ static void make_grille(void)
 
 static void make_plate(void)
 {
-    fill(TX_PLATE, 0, 0, TS - 1, TS - 1, 238, 238, 232, 255);
-    fill(TX_PLATE, 0, 0, 3, TS - 1, 30, 64, 170, 255);
-    text(TX_PLATE, 5, (TS - 7) / 2, 1, 1, "VSM GAMMER", 12, 12, 16);
-    frame(TX_PLATE, 0, 0, TS - 1, TS - 1, 40, 40, 46, 255);
+    /* Ocupa 2 tiles de largura (TS * 2) para caber "VSM GAMMER" em uma unica linha */
+    fill(TX_PLATE, 0, 0, TS * 2 - 1, TS - 1, 238, 238, 232, 255);
+    fill(TX_PLATE, 0, 0, 5, TS - 1, 30, 64, 170, 255);
+    text(TX_PLATE, 8, (TS - 12) / 2, 1, 2, "VSM GAMMER", 20, 20, 26);
+    frame(TX_PLATE, 0, 0, TS * 2 - 1, TS - 1, 40, 40, 46, 255);
 }
 
 static void make_wheel(void)
