@@ -229,25 +229,26 @@ d2_rect(279, 40, 109 * clampf(r->hw_combo_t / 3.5f, 0, 1), 4, r->hw_combo >= 4 ?
 d2_text(279, 49, FS, GREY, tr(STR_MAX));
 snprintf(buf, sizeof buf, "%d km/h", (int)(r->hw_top * 3.6f + 0.5f));
 d2_textr(388, 49, FS, WHITE, buf);
-if (hud_radio.station > 0 && hud_radio.name) {
-d2_rect(134, 6, 132, 20, PANEL);
-d2_textc(200, 9, FS, CYAN, hud_radio.name);
-}
-ForkInfo fi;
-if (track_dynamic(r->track) && track_fork_info(r->track, r->phys.s, &fi) && fi.dist < 850) {
-int dist = fi.dist > 0 ? (int)(fi.dist / 10) * 10 : 0;
-int blink = fi.dist < 260 && fi.dist > -40 && ((int)(r->time * 3) & 1);
-d2_rect(134, 30, 132, 42, PANEL);
-d2_rect(134, 30, 132, 3, blink ? GOLD : GREEN);
-snprintf(buf, sizeof buf, "%d m", dist);
-d2_textr(262, 35, FS, fi.dist < 260 ? GOLD : GREY, buf);
-d2_text(139, 35, FS, GREY, fi.side > 0 ? tr(STR_EXIT_RIGHT) : tr(STR_EXIT_LEFT));
-d2_tri(142, 49, 138, 55, 146, 55, WHITE);
-d2_text(151, 47, FS, WHITE, fi.name_main);
-if (fi.side > 0) d2_tri(138, 60, 138, 66, 146, 63, GOLD);
-else d2_tri(146, 60, 146, 66, 138, 63, GOLD);
-d2_text(151, 58, FS, GOLD, fi.name_alt);
-}
+     if (hud_radio.station > 0 && hud_radio.name) {
+         d2_rect(6, 72, 122, 18, PANEL);
+         d2_text(13, 75, FS, CYAN, hud_radio.name);
+     }
+     ForkInfo fi;
+     if (track_dynamic(r->track) && track_fork_info(r->track, r->phys.s, &fi) && fi.dist < 850) {
+         int dist = fi.dist > 0 ? (int)(fi.dist / 10) * 10 : 0;
+         int blink = fi.dist < 260 && fi.dist > -40 && ((int)(r->time * 3) & 1);
+         d2_rect(134, 36, 132, 42, PANEL);
+         d2_rect(134, 36, 132, 3, blink ? GOLD : GREEN);
+         snprintf(buf, sizeof buf, "%d m", dist);
+         d2_textr(262, 41, FS, fi.dist < 260 ? GOLD : GREY, buf);
+         d2_text(139, 41, FS, GREY, fi.side > 0 ? tr(STR_EXIT_RIGHT) : tr(STR_EXIT_LEFT));
+         d2_tri(142, 55, 138, 61, 146, 61, WHITE);
+         d2_text(151, 53, FS, WHITE, fi.name_main);
+         if (fi.side > 0) d2_tri(138, 66, 138, 72, 146, 69, GOLD);
+         else d2_tri(146, 66, 146, 72, 138, 69, GOLD);
+         d2_text(151, 64, FS, GOLD, fi.name_alt);
+     }
+
 } else if (!tv) {
 if (r->set.mode == RM_TIME) {
 panel(6, 6, 108, 34);
@@ -330,6 +331,13 @@ d2_rect(8, 8, 74, 19, PANEL);
 d2_circle(18, 17, 4, ((int)(r->time * 2) & 1) ? ACCENT : RGB(100, 20, 20));
 d2_text(27, 9, FM, WHITE, "REPLAY");
 }
+     if (!tv && !r->rear_view) {
+     uint32_t mcol = RGB(45, 50, 62);
+     d2_rect(144, 3, 112, 2, mcol);   /* borda superior */
+     d2_rect(144, 31, 112, 2, mcol);  /* borda inferior */
+     d2_rect(144, 3, 2, 30, mcol);    /* borda esquerda */
+     d2_rect(254, 3, 2, 30, mcol);    /* borda direita */
+ }
 if (!r->started) {
 int n = (int)r->countdown + 1;
 if (n > 3) n = 3;
