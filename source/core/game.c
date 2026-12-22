@@ -1531,7 +1531,7 @@ static void render_top(float eye)
         d2_flush();
         return;
     }
-    if (in_race) {
+       if (in_race) {
         race_render3d(&G.race, &G.save.aids, eye);
         p_mode2d(); p_depth(false, false); d2_begin();
         if (G.st == ST_RESULTS) top_results();
@@ -1540,9 +1540,17 @@ static void render_top(float eye)
             hud_race_top(&G.race, &G.save, G.setup.mode == RM_TIME ? G.medals : NULL);
             if (G.st == ST_PAUSE) { d2_rect(0, 0, 400, 240, RGBA(0, 0, 10, 130)); d2_text_big(200, 98, FB, 1.5f, WHITE, "PAUSA"); }
         }
+        if (tr_popup_t > 0.0f && tr_popup_id >= 0) {
+            tr_popup_t -= 1.0f / 60.0f;
+            d2_rect(104, 42, 192, 34, PANEL);
+            draw_trophy_badge(108, 45, 28.0f, tr_popup_id, 1);
+            d2_text(140, 46, FS, GOLD, "TROFEU LIBERADO");
+            d2_text(140, 58, FS, WHITE, trophy_defs[tr_popup_id].name);
+        }
         d2_flush();
         return;
     }
+
     if (shown_car(&model, &paint) && G.show.body) {
         showroom(eye, -0.12f);
         p_mode2d(); p_depth(false, false); d2_begin();
