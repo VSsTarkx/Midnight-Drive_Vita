@@ -67,3 +67,6 @@ uint32_t p_random_seed(void);
 const char *p_data_dir(void);
 /* racine de la carte SD (sdmc:/), terminée par / : point de départ pour choisir ses MP3 */
 const char *p_sd_root(void);
+void p_mirror_begin(int x, int y, int w, int h);
+void p_mirror_end(void);
+
