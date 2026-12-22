@@ -225,6 +225,8 @@ static void setup_arcade(void)
     s->mode = G.mode;
     s->track = G.sel_track;
     s->difficulty = G.save.difficulty;
+    
+    /* Copia o clima atual salvo (que já foi rotacionado no ST_TRACKSEL ou ajustado no ST_SETUP) */
     s->weather = (uint8_t)(G.save.weather % 6);
     player_entrant(&s->player, G.save.quick_car, G.save.quick_paint, NULL);
     if (G.mode == RM_TIME) { s->laps = 99; s->ncars = 1; return; }
