@@ -141,11 +141,30 @@ static void make_grille(void)
 
 static void make_plate(void)
 {
-    /* Ocupa 2 tiles de largura (TS * 2) para caber "VSM GAMMER" em uma unica linha */
-    fill(TX_PLATE, 0, 0, TS * 2 - 1, TS - 1, 238, 238, 232, 255);
-    fill(TX_PLATE, 0, 0, 5, TS - 1, 30, 64, 170, 255);
-    text(TX_PLATE, 8, (TS - 12) / 2, 1, 2, "VSM GAMMER", 20, 20, 26);
-    frame(TX_PLATE, 0, 0, TS * 2 - 1, TS - 1, 40, 40, 46, 255);
+    /* Placa em alta resolucao (128x32) na faixa livre y = 96..127 do atlas */
+    rect_px(0, 96, 127, 127, 238, 238, 232, 255);
+    rect_px(0, 96, 12, 127, 30, 64, 170, 255);       /* tarja azul lateral */
+    rect_px(0, 96, 127, 97, 40, 40, 46, 255);         /* borda superior */
+    rect_px(0, 126, 127, 127, 40, 40, 46, 255);       /* borda inferior */
+    rect_px(0, 96, 1, 127, 40, 40, 46, 255);          /* borda esquerda */
+    rect_px(126, 96, 127, 127, 40, 40, 46, 255);      /* borda direita */
+
+    const char *label = "VSM GAMMER";
+    float w = 0;
+    for (const char *c = label; *c; c++) {
+        const Glyph *gl = find_glyph(1, *c);
+        w += gl ? gl->adv : 8;
+    }
+    float sx = 104.0f / w;
+    if (sx > 1.25f) sx = 1.25f;
+    float x = 15.0f + (108.0f - w * sx) * 0.5f;
+    for (const char *c = label; *c; c++) {
+        const Glyph *gl = find_glyph(1, *c);
+        if (!gl) { x += 8 * sx; continue; }
+        int gh = gl->h > 24 ? 24 : gl->h;
+        blit_glyph(gl, 0, 0, gl->w, gh, (int)(x + gl->left * sx), 102, sx, 1.35f, 20, 20, 26);
+        x += gl->adv * sx;
+    }
 }
 
 static void make_wheel(void)
