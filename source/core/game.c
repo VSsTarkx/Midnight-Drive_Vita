@@ -197,7 +197,14 @@ static void perform_load(void)
     }
     if (G.setup.mode == RM_HIGHWAY) track_set_seed(p_random_seed());
     /* un circuit chargé reste en mémoire ; une autoroute est un réseau neuf à chaque départ */
-    if (!G.track_ok || G.track.id != G.setup.track || G.setup.mode == RM_HIGHWAY) { track_load(&G.track, G.setup.track); G.track_ok = 1; }
+        if (!G.track_ok || G.track.id != G.setup.track || G.setup.mode == RM_HIGHWAY) {
+        if (G.track_ok && G.track.id != G.setup.track) {
+            G.save.weather = (uint8_t)((G.save.weather + 1) % 6);
+            G.setup.weather = G.save.weather;
+        }
+        track_load(&G.track, G.setup.track);
+        G.track_ok = 1;
+    }
     race_start(&G.race, &G.setup, &G.track);
     G.race.cam = G.save.camera & 3;
     G.race.show_ghost = G.save.ghost;
