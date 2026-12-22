@@ -1067,10 +1067,17 @@ static void render_world(Race *r, const Aids *aids, V3 eye, V3 target, float fov
     p_mode2d();
     p_depth(false, false);
     d2_begin();
-    track_draw_sky(t, 120 + tanf(pitch) * focal);
+    if (is_mirror) {
+        /* Faixa compacta de ceu e asfalto dentro do viewport estreito do retrovisor */
+        d2_rect(0, 0, 400, 110, t->sky_hor);
+        d2_rect(0, 110, 400, 130, RGB(52, 54, 62));
+    } else {
+        track_draw_sky(t, 120 + tanf(pitch) * focal);
+    }
     d2_flush();
 
-    p_mode3d(fov, 1.5f, 750.0f, eye_off);
+    /* No retrovisor, corta zfar em 160m (em vez de 750m) para manter 60 FPS no Vita */
+    p_mode3d(fov, 1.5f, is_mirror ? 160.0f : 750.0f, eye_off);
     Mat34 view = m_lookat(eye, target);
     track_draw(t, &view, eye, dir);
 
@@ -1078,18 +1085,20 @@ static void render_world(Race *r, const Aids *aids, V3 eye, V3 target, float fov
     int tv = r->tv || r->set.mode == RM_DEMO;
     if (!is_mirror && aids->line && !tv && !r->rear_view) draw_racing_line(r, &view);
 
+    float max_d2 = is_mirror ? (145.0f * 145.0f) : (190.0f * 190.0f);
     for (int i = 1; i < r->ncars; i++) {
         const Racer *c = &r->car[i];
         float dx = c->pos.x - eye.x, dz = c->pos.z - eye.z;
-        if (dx * dx + dz * dz > 190 * 190) continue;
+        if (dx * dx + dz * dz > max_d2) continue;
         draw_car(&c->gfx, &view, c->pos, c->yaw, c->pitch, c->roll, c->steer_vis, c->wheel_angle, tint, 0);
     }
     if (r->set.mode == RM_HIGHWAY) {
+        float hw_d2 = is_mirror ? (160.0f * 160.0f) : (340.0f * 340.0f);
         for (int i = 0; i < MAX_TRAFFIC; i++) {
             const Vehicle *v = &r->traffic[i];
             if (!v->active) continue;
             float dx = v->pos.x - eye.x, dz = v->pos.z - eye.z;
-            if (dx * dx + dz * dz > 340 * 340) continue;
+            if (dx * dx + dz * dz > hw_d2) continue;
             draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
         }
     }
@@ -1131,18 +1140,19 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     /* 1. Renderiza a visao principal da corrida */
     render_world(r, aids, r->eye, r->target, r->fov, eye_off, 0);
 
-    /* 2. Renderiza a visao real do retrovisor superior (apenas dirigindo, fora do replay) */
+    /* 2. Renderiza a visao real do retrovisor superior apontando para a pista e carros atras */
     int tv = r->tv || r->set.mode == RM_DEMO;
     if (!tv && !r->rear_view) {
         const Car *p = &r->phys;
         const CarModel *m = &car_models[r->car[0].model];
         float fx = sinf(p->yaw), fz = cosf(p->yaw);
-        /* Posiciona a camera atras do teto/porta-malas olhando para tras (-fx, -fz) */
-        V3 m_eye = v3(p->pos.x - fx * (m->len * 0.35f), p->pos.y + m->roof_h + 0.15f, p->pos.z - fz * (m->len * 0.35f));
-        V3 m_target = v3(m_eye.x - fx * 15.0f, m_eye.y - sinf(p->pitch) * 15.0f - 0.55f, m_eye.z - fz * 15.0f);
+        float back_dist = m->len * 0.55f + 0.35f;
+        V3 m_eye = v3(p->pos.x - fx * back_dist, p->pos.y + m->roof_h + 0.35f, p->pos.z - fz * back_dist);
+        /* +sinf(p->pitch) acompanha a inclinacao da pista atras e -1.15f baixa o enquadramento para o asfalto */
+        V3 m_target = v3(m_eye.x - fx * 18.0f, m_eye.y + sinf(p->pitch) * 18.0f - 1.15f, m_eye.z - fz * 18.0f);
 
         p_mirror_begin(146, 5, 108, 26);
-        render_world(r, aids, m_eye, m_target, 65.0f, 0.0f, 1);
+        render_world(r, aids, m_eye, m_target, 54.0f, 0.0f, 1);
         p_mirror_end();
     }
 
