@@ -30,13 +30,6 @@ void weather_init(Weather *w, int rain, unsigned seed)
 
 void weather_update(Weather *w, float dt, float speed, float steer, int view)
 {
-    /* troca automatica de clima a cada 45 segundos dirigindo */
-    w->fx[5] += dt;
-    if (w->fx[5] >= 45.0f) {
-        w->fx[5] = 0.0f;
-        w->rain = (w->rain + 1) % 6;
-    }
-
     if (!w->rain) return;
     w->t += dt;
     w->fx[0] += (speed - w->fx[0]) * clampf(dt * 3, 0, 1);
