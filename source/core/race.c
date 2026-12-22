@@ -1055,6 +1055,71 @@ static void draw_particles(Race *r, const Mat34 *view)
     p_depth(true, true);
 }
 
+static void render_world(Race *r, const Aids *aids, V3 eye, V3 target, float fov, float eye_off, int is_mirror)
+{
+    Track *t = r->track;
+    const Weather *wx = &r->weather;
+    uint32_t tint = col_scale(0xFFFFFFFFu, weather_light(wx));
+    V3 dir = vsub(target, eye);
+    float pitch = atan2f(dir.y, sqrtf(dir.x * dir.x + dir.z * dir.z));
+    float focal = 120.0f / tanf(fov * PI_F / 360.0f);
+
+    p_mode2d();
+    p_depth(false, false);
+    d2_begin();
+    track_draw_sky(t, 120 + tanf(pitch) * focal);
+    d2_flush();
+
+    p_mode3d(fov, 1.5f, 750.0f, eye_off);
+    Mat34 view = m_lookat(eye, target);
+    track_draw(t, &view, eye, dir);
+
+    if (!is_mirror && r->set.mode == RM_LICENCE) draw_zone(r, &view);
+    int tv = r->tv || r->set.mode == RM_DEMO;
+    if (!is_mirror && aids->line && !tv && !r->rear_view) draw_racing_line(r, &view);
+
+    for (int i = 1; i < r->ncars; i++) {
+        const Racer *c = &r->car[i];
+        float dx = c->pos.x - eye.x, dz = c->pos.z - eye.z;
+        if (dx * dx + dz * dz > 190 * 190) continue;
+        draw_car(&c->gfx, &view, c->pos, c->yaw, c->pitch, c->roll, c->steer_vis, c->wheel_angle, tint, 0);
+    }
+    if (r->set.mode == RM_HIGHWAY) {
+        for (int i = 0; i < MAX_TRAFFIC; i++) {
+            const Vehicle *v = &r->traffic[i];
+            if (!v->active) continue;
+            float dx = v->pos.x - eye.x, dz = v->pos.z - eye.z;
+            if (dx * dx + dz * dz > 340 * 340) continue;
+            draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
+        }
+    }
+    if (!is_mirror) {
+        const Car *p = &r->phys;
+        if (r->cam <= 1 || tv || r->rear_view == 2)
+            draw_car(&r->car[0].gfx, &view, p->pos, p->yaw, p->pitch, p->roll, p->steer_vis, p->wheel_angle, tint, 0);
+        else if (r->cam == 2 && !r->rear_view) {
+            draw_car(&r->car[0].gfx, &view, p->pos, p->yaw, p->pitch, 0, p->steer_vis, p->wheel_angle, tint, 1);
+        }
+        if (r->set.mode == RM_TIME && r->has_ghost && r->show_ghost && r->next_line > 0 && r->started) {
+            const Ghost *gh = r->ghost_best;
+            float ft = (r->time - r->lap_start) * GHOST_HZ;
+            int i = (int)ft;
+            if (i + 1 < gh->nframes) {
+                float f = ft - i;
+                const GFrame *a = &gh->f[i], *b = &gh->f[i + 1];
+                V3 q = v3(lerpf(a->x, b->x, f), lerpf(a->y, b->y, f), lerpf(a->z, b->z, f));
+                float yaw = a->yaw + wrap_angle(b->yaw - a->yaw) * f;
+                if (vlen(vsub(q, p->pos)) > 2.5f || r->cam > 1) {
+                    p_depth(true, false);
+                    draw_car(&r->car[1].gfx, &view, q, yaw, 0, 0, 0, 0, RGBA(150, 220, 255, 105), 0);
+                    p_depth(true, true);
+                }
+            }
+        }
+        draw_particles(r, &view);
+    }
+}
+
 void race_render3d(Race *r, const Aids *aids, float eye_off)
 {
     Track *t = r->track;
@@ -1062,60 +1127,26 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     t->sky_top = weather_dim(wx, t->def->sky_top);
     t->sky_hor = weather_dim(wx, t->def->sky_hor);
     t->fog_mul = weather_fog_mul(wx);
-    uint32_t tint = col_scale(0xFFFFFFFFu, weather_light(wx));
-    V3 dir = vsub(r->target, r->eye);
-    float pitch = atan2f(dir.y, sqrtf(dir.x * dir.x + dir.z * dir.z));
-    float focal = 120.0f / tanf(r->fov * PI_F / 360.0f);
-    p_mode2d();
-    p_depth(false, false);
-    d2_begin();
-    track_draw_sky(t, 120 + tanf(pitch) * focal);
-    d2_flush();
 
-    p_mode3d(r->fov, 1.5f, 750.0f, eye_off); 
-    Mat34 view = m_lookat(r->eye, r->target);
-    track_draw(t, &view, r->eye, dir);
-    if (r->set.mode == RM_LICENCE) draw_zone(r, &view);
+    /* 1. Renderiza a visao principal da corrida */
+    render_world(r, aids, r->eye, r->target, r->fov, eye_off, 0);
+
+    /* 2. Renderiza a visao real do retrovisor superior (apenas dirigindo, fora do replay) */
     int tv = r->tv || r->set.mode == RM_DEMO;
-    if (aids->line && !tv && !r->rear_view) draw_racing_line(r, &view);
-    for (int i = 1; i < r->ncars; i++) {
-        const Racer *c = &r->car[i];
-        float dx = c->pos.x - r->eye.x, dz = c->pos.z - r->eye.z;
-        if (dx * dx + dz * dz > 190 * 190) continue;
-        draw_car(&c->gfx, &view, c->pos, c->yaw, c->pitch, c->roll, c->steer_vis, c->wheel_angle, tint, 0);
+    if (!tv && !r->rear_view) {
+        const Car *p = &r->phys;
+        const CarModel *m = &car_models[r->car[0].model];
+        float fx = sinf(p->yaw), fz = cosf(p->yaw);
+        /* Posiciona a camera atras do teto/porta-malas olhando para tras (-fx, -fz) */
+        V3 m_eye = v3(p->pos.x - fx * (m->len * 0.35f), p->pos.y + m->roof_h + 0.15f, p->pos.z - fz * (m->len * 0.35f));
+        V3 m_target = v3(m_eye.x - fx * 15.0f, m_eye.y - sinf(p->pitch) * 15.0f - 0.55f, m_eye.z - fz * 15.0f);
+
+        p_mirror_begin(146, 5, 108, 26);
+        render_world(r, aids, m_eye, m_target, 65.0f, 0.0f, 1);
+        p_mirror_end();
     }
-    if (r->set.mode == RM_HIGHWAY)
-        for (int i = 0; i < MAX_TRAFFIC; i++) {
-            const Vehicle *v = &r->traffic[i];
-            if (!v->active) continue;
-            float dx = v->pos.x - r->eye.x, dz = v->pos.z - r->eye.z;
-            if (dx * dx + dz * dz > 340 * 340) continue;
-            draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
-        }
-    const Car *p = &r->phys;
-    if (r->cam <= 1 || tv || r->rear_view == 2)
-        draw_car(&r->car[0].gfx, &view, p->pos, p->yaw, p->pitch, p->roll, p->steer_vis, p->wheel_angle, tint, 0);
-    else if (r->cam == 2 && !r->rear_view) {
-        /* capot visible */
-        draw_car(&r->car[0].gfx, &view, p->pos, p->yaw, p->pitch, 0, p->steer_vis, p->wheel_angle, tint, 1);
-    }
-    if (r->set.mode == RM_TIME && r->has_ghost && r->show_ghost && r->next_line > 0 && r->started) {
-        const Ghost *gh = r->ghost_best;
-        float ft = (r->time - r->lap_start) * GHOST_HZ;
-        int i = (int)ft;
-        if (i + 1 < gh->nframes) {
-            float f = ft - i;
-            const GFrame *a = &gh->f[i], *b = &gh->f[i + 1];
-            V3 q = v3(lerpf(a->x, b->x, f), lerpf(a->y, b->y, f), lerpf(a->z, b->z, f));
-            float yaw = a->yaw + wrap_angle(b->yaw - a->yaw) * f;
-            if (vlen(vsub(q, p->pos)) > 2.5f || r->cam > 1) {
-                p_depth(true, false);
-                draw_car(&r->car[1].gfx, &view, q, yaw, 0, 0, 0, 0, RGBA(150, 220, 255, 105), 0);
-                p_depth(true, true);
-            }
-        }
-    }
-    draw_particles(r, &view);
+
+    /* 3. Efeitos climaticos 2D por cima da tela inteira */
     if (wx->rain) {
         p_mode2d();
         p_depth(false, false);
