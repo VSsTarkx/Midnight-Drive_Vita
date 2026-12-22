@@ -169,7 +169,7 @@ void race_start(Race *r, const RaceSetup *set, Track *t)
     int hw_wx = set->weather;
     if (set->mode == RM_HIGHWAY && set->track - NCIRCUITS >= 2)
     hw_wx = (set->track - NCIRCUITS == 3) ? 3 : 2;
-    weather_init(&r->weather, hw_wx, 7919u * (unsigned)(set->track + 3) + 17u);
+    weather_init(&r->weather, set->weather, 7919u * (unsigned)(set->track + 3) + 17u);
     if (set->mode == RM_HIGHWAY) { r->ncars = 1; r->laps = 9999; }
     r->lap_valid = 1;
     r->fov = 62;
