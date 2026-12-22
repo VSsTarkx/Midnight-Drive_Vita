@@ -769,16 +769,14 @@ static void handle_menu(int ev)
         else G.quit = 1;
         break;
 
-       case ST_TRACKSEL:
+          case ST_TRACKSEL:
         if (ev == EV_BACK) { beep_back(); go_main(); }
         else if (ev == EV_OK) {
             int ids[NTRACKS], nt = track_ids(ids);
             int id = ids[cur < nt ? cur : 0];
             beep_ok();
-            if (id != G.sel_track) {
-                s->weather = (uint8_t)((s->weather + 1) % 6);
-                toast(weather_name(s->weather));
-            }
+            s->weather = (uint8_t)((s->weather + 1) % 6);
+            toast(weather_name(s->weather));
             G.sel_track = id;
             if (G.mode == RM_HIGHWAY) s->hw_track = (uint8_t)HW_INDEX(id); else s->quick_track = (uint8_t)id;
             G.cursor[ST_CARSEL] = s->quick_car; go(ST_CARSEL); G.sel_paint = s->quick_paint;
