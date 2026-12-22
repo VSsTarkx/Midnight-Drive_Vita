@@ -290,6 +290,26 @@ static void render_vertices(const Vertex *v, int count, uint32_t tint) {
     }
     glEnd();
 }
+void p_mirror_begin(int x, int y, int w, int h)
+{
+    /* Converte coordenadas logicas 400x240 para 960x544 do Vita (Y invertido no GL) */
+    int vx = (x * 960) / 400;
+    int vw = (w * 960) / 400;
+    int vh = (h * 544) / 240;
+    int vy = 544 - ((y * 544) / 240) - vh;
+
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(vx, vy, vw, vh);
+    glViewport(vx, vy, vw, vh);
+    glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+void p_mirror_end(void)
+{
+    glDisable(GL_SCISSOR_TEST);
+    glViewport(0, 0, 960, 544);
+}
+
 
 void p_draw_mesh(const Mesh *m, int first, int count, const Mat34 *modelview, uint32_t tint) {
     if (!m || count <= 0 || first < 0 || first + count > m->count) return;
