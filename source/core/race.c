@@ -1183,5 +1183,15 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
                 draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
             }
         }
-        p_mirror_end();
+               p_mirror_end();
     }
+
+    /* 3. Efeitos climaticos 2D por cima da tela inteira */
+    if (wx->rain) {
+        p_mode2d();
+        p_depth(false, false);
+        d2_begin();
+        weather_draw(wx, eye_off < 0 ? -1.0f : eye_off > 0 ? 1.0f : 0.0f);
+        d2_flush();
+    }
+}
