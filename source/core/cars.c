@@ -148,6 +148,10 @@ static void front_rect(Builder *b, float x0, float x1, float y0, float y1, float
 static void front_rect_uv(Builder *b, float x0, float x1, float y0, float y1, float z, int tx, int back)
 {
     TexRect r = tex_rect(tx);
+    if (tx == TX_PLATE) {
+        r.u0 = 0.5f / 128.0f; r.u1 = 127.5f / 128.0f;
+        r.v0 = 96.5f / 256.0f; r.v1 = 127.5f / 256.0f;
+    }
     if (back) r = tex_flipu(r);
     b_quad_uv(b, v3(x0, y0, z), v3(x1, y0, z), v3(x1, y1, z), v3(x0, y1, z), tex_flipv(r), WHITE);
 }
@@ -420,7 +424,7 @@ static void build_body(Builder *b, int m, uint32_t col, int look)
         front_rect(b, s * 0.28f, s * 0.46f, 0.26f, 0.34f, zb, RGB(90, 90, 100));
     }
     front_rect_uv(b, -W * 0.34f, W * 0.34f, 0.30f, nose * 0.56f, zn, TX_GRILLE, 0);
-    front_rect_uv(b, -0.24f, 0.24f, belt * 0.45f, belt * 0.60f, zb - 0.003f, TX_PLATE, 2);
+    front_rect_uv(b, -0.24f, 0.24f, belt * 0.45f, belt * 0.60f, zb - 0.003f, TX_PLATE, 1);
     if (!c->electric)                                                      /* échappements */
         for (int s = -1; s <= 1; s += 2) b_box(b, v3(s * W * 0.58f, 0.28f, zb - 0.06f), v3(0.05f, 0.05f, 0.08f), 0, RGB(110, 113, 122));
     front_rect(b, -W * 0.92f, W * 0.92f, 0.22f, 0.36f, zb - 0.002f, trim);
