@@ -1141,49 +1141,17 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     render_world(r, aids, r->eye, r->target, r->fov, eye_off, 0);
 
        /* 2. Renderiza a visao real do retrovisor superior (sem pesar no FPS) */
+        /* 2. Renderiza a visao real do retrovisor superior igual a camera traseira */
     int tv = r->tv || r->set.mode == RM_DEMO;
     if (!tv && !r->rear_view) {
         const Car *p = &r->phys;
-        const CarModel *m = &car_models[r->car[0].model];
-        float fx = sinf(p->yaw), fz = cosf(p->yaw);
-        
-        /* Posiciona atras do carro olhando bem para o asfalto (-1.8f) */
-        V3 m_eye = v3(p->pos.x - fx * (m->len * 0.52f), p->pos.y + m->roof_h + 0.45f, p->pos.z - fz * (m->len * 0.52f));
-        V3 m_target = v3(m_eye.x - fx * 14.0f, m_eye.y + sinf(p->pitch) * 14.0f - 1.85f, m_eye.z - fz * 14.0f);
+        float fx = -sinf(p->yaw), fz = -cosf(p->yaw);
+        V3 m_eye = v3(p->pos.x - fx * 3.2f, p->pos.y + 2.45f, p->pos.z - fz * 3.2f);
+        V3 m_target = v3(p->pos.x + fx * 12.0f, p->pos.y + 1.15f, p->pos.z + fz * 12.0f);
 
         p_mirror_begin(146, 5, 108, 26);
-        
-        /* Fundo 2D rapido do retrovisor: ceu em cima, asfalto cinza embaixo */
-        p_mode2d();
-        p_depth(false, false);
-        d2_begin();
-        d2_rect(0, 0, 400, 95, t->sky_hor);
-        d2_rect(0, 95, 400, 145, RGB(58, 60, 68));
-        d2_rect(196, 95, 8, 145, RGB(210, 210, 210)); /* faixa central */
-        d2_flush();
-
-        /* Desenha APENAS os carros e trafego vindo atras em 3D (60 FPS garantido!) */
-        p_mode3d(52.0f, 1.5f, 160.0f, 0.0f);
-        p_depth(true, true);
-        Mat34 view = m_lookat(m_eye, m_target);
-        uint32_t tint = col_scale(0xFFFFFFFFu, weather_light(wx));
-
-        for (int i = 1; i < r->ncars; i++) {
-            const Racer *c = &r->car[i];
-            float dx = c->pos.x - m_eye.x, dz = c->pos.z - m_eye.z;
-            if (dx * dx + dz * dz > 150.0f * 150.0f) continue;
-            draw_car(&c->gfx, &view, c->pos, c->yaw, c->pitch, c->roll, c->steer_vis, c->wheel_angle, tint, 0);
-        }
-        if (r->set.mode == RM_HIGHWAY) {
-            for (int i = 0; i < MAX_TRAFFIC; i++) {
-                const Vehicle *v = &r->traffic[i];
-                if (!v->active) continue;
-                float dx = v->pos.x - m_eye.x, dz = v->pos.z - m_eye.z;
-                if (dx * dx + dz * dz > 160.0f * 160.0f) continue;
-                draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
-            }
-        }
-               p_mirror_end();
+        render_world(r, aids, m_eye, m_target, 58.0f, 0.0f, 1);
+        p_mirror_end();
     }
 
     /* 3. Efeitos climaticos 2D por cima da tela inteira */
