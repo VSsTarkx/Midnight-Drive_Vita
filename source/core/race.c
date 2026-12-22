@@ -803,10 +803,19 @@ void race_step(Race *r, const Controls *in, const Aids *aids, float dt)
     if (r->last_lap_flash > 0) r->last_lap_flash -= dt;
     if (r->delta_time > 0) r->delta_time -= dt;
     weather_update(&r->weather, dt, p->vf, in->steer, r->cam);
-    if (track_dynamic(t)) {
-        /* autoroute procédurale : génère la route devant, choisit la branche, recalcule les vitesses conseillées */
+        if (track_dynamic(t)) {
+        static int last_hw_swap = -1;
         track_update(r->track, p->pos, p->s, p->lat, dt);
         track_hw_profile(t, &r->car[0].spec, 0.90f, r->player_profile);
+        int sw = track_swaps(t);
+        if (last_hw_swap != sw) {
+            if (last_hw_swap >= 0) {
+                int next_wx = (r->set.weather + 1) % 6;
+                r->set.weather = next_wx;
+                weather_init(&r->weather, next_wx, 7919u * (unsigned)(sw + 3) + 17u);
+            }
+            last_hw_swap = sw;
+        }
     }
 
     if (!r->started) {
@@ -1067,17 +1076,11 @@ static void render_world(Race *r, const Aids *aids, V3 eye, V3 target, float fov
     p_mode2d();
     p_depth(false, false);
     d2_begin();
-    if (is_mirror) {
-        /* Faixa compacta de ceu e asfalto dentro do viewport estreito do retrovisor */
-        d2_rect(0, 0, 400, 110, t->sky_hor);
-        d2_rect(0, 110, 400, 130, RGB(52, 54, 62));
-    } else {
-        track_draw_sky(t, 120 + tanf(pitch) * focal);
-    }
+    track_draw_sky(t, 120 + tanf(pitch) * focal);
     d2_flush();
 
-    /* No retrovisor, corta zfar em 160m (em vez de 750m) para manter 60 FPS no Vita */
-    p_mode3d(fov, 1.5f, is_mirror ? 160.0f : 750.0f, eye_off);
+    float far_dist = is_mirror ? 190.0f : 750.0f;
+    p_mode3d(fov, 1.5f, far_dist, eye_off);
     Mat34 view = m_lookat(eye, target);
     track_draw(t, &view, eye, dir);
 
@@ -1085,20 +1088,20 @@ static void render_world(Race *r, const Aids *aids, V3 eye, V3 target, float fov
     int tv = r->tv || r->set.mode == RM_DEMO;
     if (!is_mirror && aids->line && !tv && !r->rear_view) draw_racing_line(r, &view);
 
-    float max_d2 = is_mirror ? (145.0f * 145.0f) : (190.0f * 190.0f);
+    float max_car_d2 = is_mirror ? 150.0f * 150.0f : 190.0f * 190.0f;
     for (int i = 1; i < r->ncars; i++) {
         const Racer *c = &r->car[i];
         float dx = c->pos.x - eye.x, dz = c->pos.z - eye.z;
-        if (dx * dx + dz * dz > max_d2) continue;
+        if (dx * dx + dz * dz > max_car_d2) continue;
         draw_car(&c->gfx, &view, c->pos, c->yaw, c->pitch, c->roll, c->steer_vis, c->wheel_angle, tint, 0);
     }
     if (r->set.mode == RM_HIGHWAY) {
-        float hw_d2 = is_mirror ? (160.0f * 160.0f) : (340.0f * 340.0f);
+        float max_traf_d2 = is_mirror ? 180.0f * 180.0f : 340.0f * 340.0f;
         for (int i = 0; i < MAX_TRAFFIC; i++) {
             const Vehicle *v = &r->traffic[i];
             if (!v->active) continue;
             float dx = v->pos.x - eye.x, dz = v->pos.z - eye.z;
-            if (dx * dx + dz * dz > hw_d2) continue;
+            if (dx * dx + dz * dz > max_traf_d2) continue;
             draw_car(&r->tgfx[v->tm], &view, v->pos, v->yaw, v->pitch, 0, 0, v->wheel_angle, tint, 0);
         }
     }
@@ -1140,17 +1143,17 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     /* 1. Renderiza a visao principal da corrida */
     render_world(r, aids, r->eye, r->target, r->fov, eye_off, 0);
 
-       /* 2. Renderiza a visao real do retrovisor superior (sem pesar no FPS) */
-        /* 2. Renderiza a visao real do retrovisor superior igual a camera traseira */
+    /* 2. Renderiza o retrovisor superior com a mesma perspectiva da camera traseira */
     int tv = r->tv || r->set.mode == RM_DEMO;
     if (!tv && !r->rear_view) {
         const Car *p = &r->phys;
+        /* Vetor apontando para tras do carro (mesmo de rear_view = 1) */
         float fx = -sinf(p->yaw), fz = -cosf(p->yaw);
-        V3 m_eye = v3(p->pos.x - fx * 3.2f, p->pos.y + 2.45f, p->pos.z - fz * 3.2f);
-        V3 m_target = v3(p->pos.x + fx * 12.0f, p->pos.y + 1.15f, p->pos.z + fz * 12.0f);
+        V3 m_eye = v3(p->pos.x - fx * 3.5f, p->pos.y + 2.45f, p->pos.z - fz * 3.5f);
+        V3 m_target = v3(p->pos.x + fx * 10.0f, p->pos.y + 1.05f, p->pos.z + fz * 10.0f);
 
         p_mirror_begin(146, 5, 108, 26);
-        render_world(r, aids, m_eye, m_target, 58.0f, 0.0f, 1);
+        render_world(r, aids, m_eye, m_target, 56.0f, 0.0f, 1);
         p_mirror_end();
     }
 
