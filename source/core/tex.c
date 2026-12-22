@@ -138,6 +138,9 @@ static void make_grille(void)
     }
     frame(TX_GRILLE, 0, 0, TS - 1, TS - 1, 150, 154, 164, 255);
 }
+static const Glyph *find_glyph(int font, int cp);
+static void blit_glyph(const Glyph *gl, int x0, int y0, int x1, int y1, int ox, int oy, float sx, float sy, int r, int g, int b);
+static void rect_px(int x0, int y0, int x1, int y1, int r, int g, int b, int a);
 
 static void make_plate(void)
 {
