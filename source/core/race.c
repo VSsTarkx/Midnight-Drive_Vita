@@ -1143,17 +1143,19 @@ void race_render3d(Race *r, const Aids *aids, float eye_off)
     /* 1. Renderiza a visao principal da corrida */
     render_world(r, aids, r->eye, r->target, r->fov, eye_off, 0);
 
-    /* 2. Renderiza o retrovisor superior com a mesma perspectiva da camera traseira */
+        /* 2. Renderiza o retrovisor superior enquadrando a pista e os carros atras */
     int tv = r->tv || r->set.mode == RM_DEMO;
     if (!tv && !r->rear_view) {
         const Car *p = &r->phys;
-        /* Vetor apontando para tras do carro (mesmo de rear_view = 1) */
+        /* Vetor apontando exatamente para tras do carro */
         float fx = -sinf(p->yaw), fz = -cosf(p->yaw);
-        V3 m_eye = v3(p->pos.x - fx * 3.5f, p->pos.y + 2.45f, p->pos.z - fz * 3.5f);
-        V3 m_target = v3(p->pos.x + fx * 10.0f, p->pos.y + 1.05f, p->pos.z + fz * 10.0f);
+        /* Olho posicionado logo acima do teto/aerofolio do carro */
+        V3 m_eye = v3(p->pos.x + fx * 1.2f, p->pos.y + 1.85f, p->pos.z + fz * 1.2f);
+        /* Alvo inclinado para baixo em direcao ao asfalto (Y - 0.85f a 12m) para centralizar a pista no espelho fino */
+        V3 m_target = v3(p->pos.x + fx * 12.0f, p->pos.y - 0.85f, p->pos.z + fz * 12.0f);
 
         p_mirror_begin(146, 5, 108, 26);
-        render_world(r, aids, m_eye, m_target, 56.0f, 0.0f, 1);
+        render_world(r, aids, m_eye, m_target, 45.0f, 0.0f, 1);
         p_mirror_end();
     }
 
